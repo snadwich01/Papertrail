@@ -3,10 +3,10 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 from typing import List, Optional
 import requests
-
+from fastapi import Depends
+from services.auth import get_current_user
 from sqlalchemy import text
 from database import engine
-
 from services.crossref import search_crossref
 
 
@@ -265,3 +265,137 @@ def search_local_papers(
             status_code=500,
             detail=f"Could not search database: {str(error)}"
         )
+
+
+# Bookmark a paper for the logged-in user
+@router.post("/{paper_id}/bookmark")
+def bookmark_paper(
+    paper_id: int,
+    user_id: int = Depends(get_current_user)
+):
+
+    # Connect to the database
+    with engine.begin() as connection:
+
+        # Check whether the paper exists
+        paper = connection.execute(
+            text("""
+                SELECT paper_id
+                FROM academic_paper
+                WHERE paper_id = :paper_id
+            """),
+            {"paper_id": paper_id}
+        ).fetchone()
+
+        if not paper:
+            raise HTTPException(
+                status_code=404,
+                detail="Paper not found."
+            )
+
+        # Check whether the user already bookmarked this paper
+        existing_bookmark = connection.execute(
+            text("""
+                SELECT paper_id
+                FROM bookmarks
+                WHERE user_id = :user_id
+                AND paper_id = :paper_id
+            """),
+            {
+                "user_id": user_id,
+                "paper_id": paper_id
+            }
+        ).fetchone()
+
+        if existing_bookmark:
+            return {
+                "message": "You have already bookmarked this paper."
+            }
+
+        # Insert the bookmark
+        connection.execute(
+            text("""
+                INSERT INTO bookmarks (user_id, paper_id)
+                VALUES (:user_id, :paper_id)
+            """),
+            {
+                "user_id": user_id,
+                "paper_id": paper_id
+            }
+        )
+
+    return {
+        "message": "Paper bookmarked successfully!",
+        "user_id": user_id,
+        "paper_id": paper_id
+    }
+
+# View all papers bookmarked by the logged-in user
+@router.get("/bookmarks")
+def get_bookmarks(
+    user_id: int = Depends(get_current_user)
+):
+
+    # Connect to the database
+    with engine.connect() as connection:
+
+        # Find all papers bookmarked by this user
+        result = connection.execute(
+            text("""
+                SELECT
+                    academic_paper.paper_id,
+                    academic_paper.title,
+                    academic_paper.publication_year,
+                    academic_paper.doi
+
+                FROM bookmarks
+
+                JOIN academic_paper
+                ON bookmarks.paper_id = academic_paper.paper_id
+
+                WHERE bookmarks.user_id = :user_id
+            """),
+            {"user_id": user_id}
+        )
+
+        # Get all matching papers
+        papers = result.mappings().all()
+
+    return {
+        "total_bookmarks": len(papers),
+        "papers": [dict(paper) for paper in papers]
+    }
+
+# Remove a paper from the user's bookmarks
+@router.delete("/{paper_id}/bookmark")
+def remove_bookmark(
+    paper_id: int,
+    user_id: int = Depends(get_current_user)
+):
+
+    # Connect to the database
+    with engine.begin() as connection:
+
+        # Delete only the bookmark belonging to this user
+        result = connection.execute(
+            text("""
+                DELETE FROM bookmarks
+                WHERE user_id = :user_id
+                AND paper_id = :paper_id
+            """),
+            {
+                "user_id": user_id,
+                "paper_id": paper_id
+            }
+        )
+
+        # Check whether anything was deleted
+        if result.rowcount == 0:
+            raise HTTPException(
+                status_code=404,
+                detail="Bookmark not found."
+            )
+
+    return {
+        "message": "Bookmark removed successfully!"
+    }
