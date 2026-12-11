@@ -2,7 +2,8 @@
 from fastapi import FastAPI
 from database import test_connection
 from routers.users import router as users_router
-
+from routers.notes import router as notes_router
+from routers.assignments import router as assignments_router
 # Import the academic paper router
 from routers.papers import router as papers_router
 
@@ -11,9 +12,10 @@ from routers.papers import router as papers_router
 app = FastAPI(title="PaperTrail API")
 app.include_router(users_router)
 
-
+app.include_router(notes_router)
 # Connect the academic paper router to our application
 app.include_router(papers_router)
+app.include_router(assignments_router)
 
 
 # Homepage endpoint
