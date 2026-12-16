@@ -346,7 +346,8 @@ def get_bookmarks(
                     academic_paper.paper_id,
                     academic_paper.title,
                     academic_paper.publication_year,
-                    academic_paper.doi
+                    academic_paper.doi,
+                    bookmarks.saved_at
 
                 FROM bookmarks
 
@@ -354,6 +355,8 @@ def get_bookmarks(
                 ON bookmarks.paper_id = academic_paper.paper_id
 
                 WHERE bookmarks.user_id = :user_id
+
+                ORDER BY bookmarks.saved_at DESC
             """),
             {"user_id": user_id}
         )

@@ -183,3 +183,136 @@
   .pt-dashboard-panel { padding: 16px; }
   .pt-dashboard-footer { align-items: flex-start; flex-direction: column; gap: 8px; }
 }
+
+
+/* Stage 2 Part B: larger dashboard typography and more useful screen-width usage. */
+.pt-sidebar { width: 278px; padding: 28px 19px 19px; }
+.pt-dashboard-content { margin-left: 278px; }
+.pt-sidebar-logo { font-size: 25px; }
+.pt-sidebar-logo-mark { width: 40px; height: 40px; }
+.pt-sidebar-label { font-size: 10px; letter-spacing: 1.65px; }
+.pt-sidebar-link { min-height: 47px; gap: 13px; font-size: 12px; }
+.pt-sidebar-link > svg { width: 19px; height: 19px; flex-basis: 19px; }
+.pt-sidebar-link-upcoming small { font-size: 9px; }
+.pt-sidebar-note { padding: 14px 11px; }
+.pt-sidebar-note-icon { width: 29px; height: 29px; flex-basis: 29px; font-size: 15px; }
+.pt-sidebar-note strong { font-size: 10px; }
+.pt-sidebar-note p span { font-size: 9px; }
+.pt-user-avatar { width: 38px; height: 38px; flex-basis: 38px; font-size: 15px; }
+.pt-sidebar-profile-text strong { max-width: 180px; font-size: 11px; }
+.pt-sidebar-profile-text small { max-width: 180px; font-size: 9px; }
+
+.pt-dashboard-topbar { min-height: 82px; padding-right: 42px; padding-left: 42px; }
+.pt-breadcrumb { gap: 12px; font-size: 12px; }
+.pt-topbar-right { gap: 23px; }
+.pt-topbar-date { font-size: 11px; }
+.pt-user-avatar-small { width: 34px; height: 34px; flex-basis: 34px; font-size: 13px; }
+.pt-topbar-user-name { max-width: 165px; font-size: 12px; }
+.pt-signout-button { min-height: 39px; gap: 8px; padding: 0 13px; font-size: 11px; }
+.pt-signout-button svg { width: 16px; height: 16px; }
+
+.pt-dashboard-main { width: min(1540px, 100%); padding: 43px 46px 34px; }
+.pt-dashboard-intro { gap: 30px; margin-bottom: 31px; }
+.pt-dashboard-eyebrow { margin-bottom: 11px; font-size: 10px; letter-spacing: 1.8px; }
+.pt-dashboard-intro h1 { font-size: clamp(39px, 3.6vw, 53px); }
+.pt-dashboard-intro-text { margin-top: 12px; font-size: 13px; }
+.pt-intro-side-note { gap: 12px; padding: 12px 15px; }
+.pt-intro-sparkle { width: 32px; height: 32px; font-size: 16px; }
+.pt-intro-side-note strong { font-size: 11px; }
+.pt-intro-side-note small { font-size: 10px; }
+
+.pt-dashboard-stats { gap: 16px; margin-bottom: 21px; }
+.pt-stat-card { padding: 21px 22px 19px; border-radius: 12px; }
+.pt-stat-icon { width: 40px; height: 40px; border-radius: 10px; }
+.pt-stat-icon svg { width: 20px; height: 20px; }
+.pt-stat-caption { font-size: 8px; letter-spacing: 1.15px; }
+.pt-stat-value { margin-top: 15px; font-size: 35px; }
+.pt-stat-title { margin-top: 8px; font-size: 12px; }
+.pt-stat-footnote { margin-top: 5px; font-size: 10px; }
+
+.pt-dashboard-content-grid { grid-template-columns: minmax(0, 1.4fr) minmax(310px, .9fr); gap: 19px; }
+.pt-dashboard-main-column, .pt-dashboard-side-column { gap: 19px; }
+.pt-dashboard-panel { padding: 24px; border-radius: 12px; }
+.pt-panel-eyebrow { margin-bottom: 6px; font-size: 9px; letter-spacing: 1.4px; }
+.pt-panel-heading h2 { font-size: 24px; }
+.pt-panel-tag, .pt-coming-label { padding: 6px 9px; font-size: 9px; letter-spacing: .75px; }
+.pt-progress-layout { gap: 34px; padding: 28px 12px 25px; }
+.pt-progress-ring { width: 174px; height: 174px; flex-basis: 174px; }
+.pt-progress-ring-inner { width: 136px; height: 136px; }
+.pt-progress-ring-inner strong { font-size: 42px; }
+.pt-progress-ring-inner span { margin-top: 6px; font-size: 10px; }
+.pt-progress-description h3, .pt-empty-state h3, .pt-compact-empty-state h3 { font-size: 19px; }
+.pt-progress-description p { max-width: 500px; margin: 10px 0 17px; font-size: 11px; line-height: 1.85; }
+.pt-progress-legend { gap: 11px 17px; }
+.pt-progress-legend span { gap: 6px; font-size: 10px; }
+.pt-progress-legend strong { color: var(--pt-forest-dark); font-weight: 800; }
+.pt-legend-dot { width: 8px; height: 8px; }
+.pt-panel-footnote { gap: 8px; padding-top: 14px; font-size: 10px; }
+.pt-info-mark { width: 16px; height: 16px; font-size: 10px; }
+
+.pt-recent-panel, .pt-assignments-panel { min-height: 185px; }
+.pt-projects-panel, .pt-topics-panel { min-height: 190px; }
+.pt-mini-accent { font-size: 20px; }
+.pt-dashboard-footer { padding-top: 25px; font-size: 10px; }
+
+/* Real database results use the same simple row pattern in every dashboard panel. */
+.pt-data-list { display: grid; gap: 0; margin-top: 14px; }
+.pt-data-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 13px 2px; border-top: 1px solid #f0ebe3; }
+.pt-data-row:first-child { border-top: 0; }
+.pt-row-icon { width: 39px; height: 39px; flex: 0 0 39px; display: grid; place-items: center; border-radius: 10px; color: var(--pt-forest); background: var(--pt-sage-pale); font-family: var(--pt-serif); font-size: 17px; font-weight: 600; }
+.pt-row-icon.terracotta { color: var(--pt-terracotta-dark); background: var(--pt-terracotta-pale); }
+.pt-row-icon.sand { color: #907454; background: #f1e8dc; }
+.pt-row-content { flex: 1; min-width: 0; }
+.pt-row-title { display: block; overflow: hidden; color: #465747; font-size: 12px; font-weight: 750; line-height: 1.45; text-overflow: ellipsis; }
+.pt-row-meta { display: block; margin-top: 4px; overflow: hidden; color: #92958a; font-size: 10px; line-height: 1.5; text-overflow: ellipsis; }
+.pt-row-description { display: block; margin-top: 4px; overflow: hidden; color: #85897f; font-size: 10px; line-height: 1.5; text-overflow: ellipsis; }
+.pt-row-side { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.pt-role-pill, .pt-status-pill, .pt-topic-count { display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; border: 1px solid #e7e1d7; border-radius: 999px; color: #7e806f; background: #f8f5ee; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.pt-role-pill.owner { border-color: #e8d0c3; color: #9f5942; background: #f8eee8; }
+.pt-status-pill.not-started { border-color: #e6e1d7; color: #77796e; background: #f5f2eb; }
+.pt-status-pill.in-progress { border-color: #e7c8b8; color: #9f5942; background: #f8eee8; }
+.pt-status-pill.completed { border-color: #d8e2d4; color: #4f6b50; background: #edf3e9; }
+.pt-topic-count { color: #65765f; background: #f0f3ec; }
+.pt-data-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 130px; padding: 22px 12px; text-align: center; }
+.pt-data-empty-icon { width: 43px; height: 43px; display: grid; place-items: center; margin-bottom: 3px; border-radius: 12px; color: var(--pt-forest); background: var(--pt-sage-pale); font-family: var(--pt-serif); font-size: 19px; }
+.pt-data-empty strong { color: #536451; font-family: var(--pt-serif); font-size: 16px; font-weight: 600; }
+.pt-data-empty span { max-width: 340px; color: #92958a; font-size: 10px; line-height: 1.7; }
+.pt-data-empty.error strong { color: var(--pt-terracotta-dark); }
+.pt-loading-state { padding: 20px 5px; color: #92958a; font-size: 11px; text-align: center; }
+
+@media (max-width: 1150px) {
+  .pt-dashboard-topbar { padding-right: 26px; padding-left: 26px; }
+  .pt-dashboard-main { padding-right: 27px; padding-left: 27px; }
+  .pt-dashboard-content-grid { grid-template-columns: minmax(0, 1.2fr) minmax(275px, .8fr); }
+}
+@media (max-width: 900px) {
+  .pt-dashboard-content { margin-left: 0; }
+}
+@media (max-width: 680px) {
+  .pt-dashboard-topbar { min-height: 68px; padding-right: 16px; padding-left: 16px; }
+  .pt-dashboard-main { padding: 29px 17px 24px; }
+  .pt-dashboard-intro h1 { font-size: 36px; }
+  .pt-dashboard-content-grid { grid-template-columns: 1fr; }
+  .pt-dashboard-panel { padding: 19px; }
+  .pt-progress-layout { gap: 19px; }
+  .pt-progress-ring { width: 132px; height: 132px; flex-basis: 132px; }
+  .pt-progress-ring-inner { width: 102px; height: 102px; }
+  .pt-progress-ring-inner strong { font-size: 32px; }
+  .pt-progress-description h3 { font-size: 16px; }
+  .pt-progress-description p { font-size: 10px; }
+  .pt-progress-legend span { font-size: 9px; }
+}
+@media (max-width: 430px) {
+  .pt-dashboard-stats { grid-template-columns: 1fr 1fr; }
+  .pt-stat-card { padding: 14px 12px; }
+  .pt-stat-value { font-size: 28px; }
+  .pt-stat-title { font-size: 10px; }
+  .pt-stat-footnote { font-size: 8px; }
+  .pt-progress-layout { flex-direction: column; align-items: flex-start; }
+  .pt-progress-ring { align-self: center; }
+  .pt-data-row { gap: 9px; }
+  .pt-row-icon { width: 34px; height: 34px; flex-basis: 34px; }
+  .pt-row-title { font-size: 11px; }
+  .pt-row-meta, .pt-row-description { font-size: 9px; }
+  .pt-role-pill, .pt-status-pill, .pt-topic-count { font-size: 8px; }
+}

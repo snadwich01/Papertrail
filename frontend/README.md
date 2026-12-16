@@ -168,3 +168,22 @@ The backend and database are not changed by this package.
 - UI foundation: Tabler Core
 - Theme: light mode
 - Code: HTML, CSS and vanilla JavaScript
+
+
+## Stage 2 — Part B: Connected dashboard
+
+The dashboard now reads real information from the existing authenticated FastAPI endpoints:
+
+- `GET /users/me` — verifies the current account and displays its name and email.
+- `GET /papers/bookmarks` — loads the signed-in user's bookmarks and the most recently saved papers.
+- `GET /projects/` — loads projects where the signed-in user is a member.
+- `GET /assignments/my` — loads the signed-in user's assigned papers and review statuses.
+- `GET /research-topics/` — loads the shared research-topic catalogue.
+
+The review ring calculates completed assignments divided by all assignments for the current user. The ring also shows the proportions that are in progress and not started.
+
+The backend bookmark query now includes `bookmarks.saved_at` and sorts by newest first. This is the only backend file changed in this update: `backend/routers/papers.py`.
+
+Research topics are global/shared in the current database design, not private to one user. Personal notes remain private and are not included in the dashboard summary.
+
+The dashboard is read-only at this stage. It displays data but does not yet provide the full feature pages for editing notes, managing projects, changing assignment statuses or managing topics.

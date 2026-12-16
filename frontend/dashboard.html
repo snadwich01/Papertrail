@@ -131,90 +131,100 @@
         <section class="pt-dashboard-stats" aria-label="Research statistics">
           <article class="pt-stat-card">
             <div class="pt-stat-card-top"><span class="pt-stat-icon sage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg></span><span class="pt-stat-caption">YOUR LIBRARY</span></div>
-            <strong class="pt-stat-value">—</strong>
+            <strong class="pt-stat-value" id="stat-saved-papers">—</strong>
             <span class="pt-stat-title">Saved papers</span>
             <span class="pt-stat-footnote">Your personal reading list</span>
           </article>
           <article class="pt-stat-card">
             <div class="pt-stat-card-top"><span class="pt-stat-icon terracotta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"></path></svg></span><span class="pt-stat-caption">TEAMWORK</span></div>
-            <strong class="pt-stat-value">—</strong>
+            <strong class="pt-stat-value" id="stat-projects">—</strong>
             <span class="pt-stat-title">Research projects</span>
             <span class="pt-stat-footnote">Projects you belong to</span>
           </article>
           <article class="pt-stat-card">
             <div class="pt-stat-card-top"><span class="pt-stat-icon sand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M8 5V3h8v2M8 11h8M8 15h5"></path></svg></span><span class="pt-stat-caption">YOUR READING</span></div>
-            <strong class="pt-stat-value">—</strong>
+            <strong class="pt-stat-value" id="stat-assigned-papers">—</strong>
             <span class="pt-stat-title">Assigned papers</span>
             <span class="pt-stat-footnote">Papers waiting for your review</span>
           </article>
           <article class="pt-stat-card">
             <div class="pt-stat-card-top"><span class="pt-stat-icon olive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"></path><circle cx="8" cy="5" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="19" r="2"></circle></svg></span><span class="pt-stat-caption">DISCOVERIES</span></div>
-            <strong class="pt-stat-value">—</strong>
+            <strong class="pt-stat-value" id="stat-topics">—</strong>
             <span class="pt-stat-title">Research topics</span>
-            <span class="pt-stat-footnote">Topics you are exploring</span>
+            <span class="pt-stat-footnote">Topics in the shared catalogue</span>
           </article>
         </section>
 
         <section class="pt-dashboard-content-grid">
           <div class="pt-dashboard-main-column">
-            <!-- The progress ring is intentionally empty until real assignment statuses are connected. -->
+
+            <!-- The progress ring and counts are calculated from the logged-in user's assignments. -->
             <article class="pt-dashboard-panel pt-progress-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">KEEP MOVING FORWARD</p><h2>Review progress</h2></div>
-                <span class="pt-panel-tag">ASSIGNMENTS</span>
+                <span class="pt-panel-tag">YOUR ASSIGNMENTS</span>
               </div>
               <div class="pt-progress-layout">
-                <div class="pt-progress-ring" aria-label="Review progress will be shown after assignment data is connected">
-                  <div class="pt-progress-ring-inner"><strong>—</strong><span>progress</span></div>
+                <div class="pt-progress-ring" id="progress-ring" role="img" aria-label="Review progress: 0 percent completed">
+                  <div class="pt-progress-ring-inner"><strong id="progress-percent">0%</strong><span>completed</span></div>
                 </div>
                 <div class="pt-progress-description">
-                  <h3>Your next step starts here.</h3>
-                  <p>Once we connect your assigned papers, this space will show how much of your reading is complete.</p>
+                  <h3 id="progress-heading">Loading your review progress…</h3>
+                  <p id="progress-description">Checking the papers assigned to your account.</p>
                   <div class="pt-progress-legend">
-                    <span><i class="pt-legend-dot not-started"></i>Not started</span>
-                    <span><i class="pt-legend-dot in-progress"></i>In progress</span>
-                    <span><i class="pt-legend-dot completed"></i>Completed</span>
+                    <span><i class="pt-legend-dot not-started"></i>Not started <strong id="count-not-started">0</strong></span>
+                    <span><i class="pt-legend-dot in-progress"></i>In progress <strong id="count-in-progress">0</strong></span>
+                    <span><i class="pt-legend-dot completed"></i>Completed <strong id="count-completed">0</strong></span>
                   </div>
                 </div>
               </div>
-              <div class="pt-panel-footnote"><span class="pt-info-mark">i</span> Progress figures will use your real assignment statuses.</div>
+              <div class="pt-panel-footnote" id="progress-footnote"><span class="pt-info-mark">i</span><span id="progress-footnote-text">Progress is calculated from your own assignment statuses.</span></div>
             </article>
 
+            <!-- This list shows the papers assigned to the currently logged-in member. -->
+            <article class="pt-dashboard-panel pt-assignments-panel">
+              <div class="pt-panel-heading">
+                <div><p class="pt-panel-eyebrow">WHAT NEEDS YOUR ATTENTION</p><h2>Your review queue</h2></div>
+                <span class="pt-panel-tag">ASSIGNED TO YOU</span>
+              </div>
+              <div class="pt-data-list" id="assignments-list">
+                <div class="pt-loading-state">Loading your assignments…</div>
+              </div>
+            </article>
+
+            <!-- This list displays the latest papers bookmarked by the current user. -->
             <article class="pt-dashboard-panel pt-recent-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">YOUR READING LIST</p><h2>Recently saved papers</h2></div>
-                <span class="pt-coming-label">CONNECTED NEXT</span>
+                <span class="pt-coming-label">YOUR LIBRARY</span>
               </div>
-              <div class="pt-empty-state">
-                <span class="pt-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg></span>
-                <h3>Your reading list will appear here.</h3>
-                <p>We'll connect your saved papers and personal notes in the next development stage.</p>
+              <div class="pt-data-list" id="recent-papers-list">
+                <div class="pt-loading-state">Loading your saved papers…</div>
               </div>
             </article>
           </div>
 
           <div class="pt-dashboard-side-column">
+
+            <!-- These projects are limited to projects where the current user is a member. -->
             <article class="pt-dashboard-panel pt-projects-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">WORKING TOGETHER</p><h2>Your projects</h2></div>
                 <span class="pt-mini-accent">✳</span>
               </div>
-              <div class="pt-compact-empty-state">
-                <span class="pt-compact-empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01"></path></svg></span>
-                <h3>Your shared work starts here.</h3>
-                <p>Your collaborative research projects and team members will appear in this panel.</p>
+              <div class="pt-data-list" id="projects-list">
+                <div class="pt-loading-state">Loading your projects…</div>
               </div>
             </article>
 
+            <!-- Research topics are shared catalogue entries, not private user-owned topics. -->
             <article class="pt-dashboard-panel pt-topics-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">AREAS OF INTEREST</p><h2>Research topics</h2></div>
                 <span class="pt-mini-accent terracotta-text">✳</span>
               </div>
-              <div class="pt-compact-empty-state">
-                <span class="pt-compact-empty-icon topic-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"></path><circle cx="8" cy="5" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="19" r="2"></circle></svg></span>
-                <h3>Follow the questions that matter.</h3>
-                <p>Your research topics and related papers will be shown here.</p>
+              <div class="pt-data-list" id="topics-list">
+                <div class="pt-loading-state">Loading research topics…</div>
               </div>
             </article>
           </div>
