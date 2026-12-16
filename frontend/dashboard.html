@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome | PaperTrail</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="assets/css/papertrail.css">
+</head>
+<body class="pt-dashboard-page">
+  <header class="pt-dashboard-top">
+    <div class="pt-brand">
+      <div class="pt-brand-mark"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></div>
+      <span>PaperTrail</span>
+    </div>
+    <button class="btn pt-outline-btn" id="logout-button" type="button">Sign out</button>
+  </header>
+  <main class="pt-dashboard-content">
+    <p class="pt-eyebrow">YOUR RESEARCH WORKSPACE</p>
+    <h1 id="welcome-heading">Welcome to PaperTrail</h1>
+    <p class="pt-dashboard-lead">You're signed in. Your research dashboard will take shape here next.</p>
+    <div class="pt-next-card">
+      <div class="pt-next-icon">✦</div>
+      <div>
+        <h2>Login is connected.</h2>
+        <p>Your account has been verified by the PaperTrail API. Next, we'll build your dashboard with saved papers, projects, assignments and research progress.</p>
+      </div>
+    </div>
+    <p class="pt-small-note" id="account-email"></p>
+  </main>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

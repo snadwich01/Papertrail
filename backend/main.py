@@ -1,5 +1,5 @@
-
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from database import test_connection
 
 # Import all feature routers
@@ -14,6 +14,19 @@ from routers.project_comments import router as project_comments_router
 
 # Create the FastAPI application
 app = FastAPI(title="PaperTrail API")
+
+
+# Allow the local frontend to communicate with this backend from the browser
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 
 
 # Connect all routers to our application

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#476b57">
+  <title>Sign in | PaperTrail</title>
+  <!-- Tabler Core provides the UI components and responsive base styles. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="assets/css/papertrail.css">
+</head>
+<body class="pt-auth-page">
+  <main class="pt-auth-shell">
+    <section class="pt-brand-panel" aria-label="About PaperTrail">
+      <div class="pt-brand">
+        <div class="pt-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path>
+            <path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path>
+            <path d="M24 12.3v25"></path>
+          </svg>
+        </div>
+        <span>PaperTrail</span>
+      </div>
+
+      <div class="pt-brand-copy">
+        <p class="pt-eyebrow">YOUR ACADEMIC RESEARCH WORKSPACE</p>
+        <h1>Good research<br><em>starts with</em><br>good organisation.</h1>
+        <p class="pt-brand-description">
+          Keep your papers, notes and research projects connected in one thoughtful workspace.
+        </p>
+      </div>
+
+      <div class="pt-brand-footer">
+        <span class="pt-leaf-dot"></span>
+        <span>Make room for better ideas.</span>
+      </div>
+      <div class="pt-decor pt-decor-one" aria-hidden="true"></div>
+      <div class="pt-decor pt-decor-two" aria-hidden="true"></div>
+    </section>
+
+    <section class="pt-form-panel">
+      <div class="pt-mobile-brand">
+        <div class="pt-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path>
+            <path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path>
+            <path d="M24 12.3v25"></path>
+          </svg>
+        </div>
+        <span>PaperTrail</span>
+      </div>
+
+      <div class="pt-form-wrap">
+        <div class="pt-form-heading">
+          <p class="pt-eyebrow">WELCOME BACK</p>
+          <h2>Sign in to your workspace</h2>
+          <p>Pick up where your research left off.</p>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email address</label>
+            <div class="pt-input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+              <input class="form-control pt-input" id="email" name="email" type="email"
+                     placeholder="you@example.com" autocomplete="username" required>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div class="pt-label-row">
+              <label class="form-label" for="password">Password</label>
+            </div>
+            <div class="pt-input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+              <input class="form-control pt-input" id="password" name="password" type="password"
+                     placeholder="Enter your password" autocomplete="current-password" required>
+              <button class="pt-show-password" id="toggle-password" type="button" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <div id="login-message" class="pt-message" role="status" aria-live="polite"></div>
+
+          <button class="btn pt-primary-btn w-100" id="login-button" type="submit">
+            <span class="button-label">Sign in</span>
+            <span class="button-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
+        </form>
+
+        <p class="pt-signup-line">New to PaperTrail? <a href="register.html">Create an account</a></p>
+
+        <div class="pt-api-status">
+          <span class="pt-status-dot"></span>
+          <span id="api-status-text">Checking PaperTrail API…</span>
+          <button type="button" id="check-api" class="pt-check-link">Check again</button>
+        </div>
+      </div>
+
+      <footer class="pt-form-footer">
+        <span>PaperTrail</span>
+        <span>Research, thoughtfully organised.</span>
+      </footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/js/tabler.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>
