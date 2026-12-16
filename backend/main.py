@@ -8,6 +8,7 @@ from routers.papers import router as papers_router
 from routers.notes import router as notes_router
 from routers.assignments import router as assignments_router
 from routers.projects import router as projects_router
+from routers.research_topics import router as research_topics_router
 
 
 # Create the FastAPI application
@@ -20,6 +21,7 @@ app.include_router(papers_router)
 app.include_router(notes_router)
 app.include_router(assignments_router)
 app.include_router(projects_router)
+app.include_router(research_topics_router)
 
 
 # Homepage endpoint
