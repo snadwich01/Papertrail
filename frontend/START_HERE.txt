@@ -1,0 +1,5 @@
+1. Rename your current frontend folder to frontend_backup.
+2. Extract this ZIP into your main PaperTrail project folder.
+3. Read README.md inside the new frontend folder.
+4. Start FastAPI, then open frontend/index.html with VS Code Live Server.
+This package changes only frontend files. Do not replace backend or database folders.

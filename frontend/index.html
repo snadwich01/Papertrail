@@ -3,111 +3,216 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#476b57">
-  <title>Sign in | PaperTrail</title>
-  <!-- Tabler Core provides the UI components and responsive base styles. -->
+  <meta name="theme-color" content="#F8F3EA">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+  <meta name="description" content="PaperTrail helps researchers discover academic papers, organize reading, collaborate and track research progress.">
+  <title>PaperTrail — Research, thoughtfully organised</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
   <link rel="stylesheet" href="assets/css/papertrail.css">
 </head>
-<body class="pt-auth-page">
-  <main class="pt-auth-shell">
-    <section class="pt-brand-panel" aria-label="About PaperTrail">
-      <div class="pt-brand">
-        <div class="pt-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48" role="img">
-            <path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path>
-            <path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path>
-            <path d="M24 12.3v25"></path>
-          </svg>
-        </div>
+<body class="pt-home">
+  <header class="pt-site-header">
+    <div class="pt-container pt-nav">
+      <a class="pt-logo" href="index.html" aria-label="PaperTrail home">
+        <span class="pt-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg>
+        </span>
         <span>PaperTrail</span>
-      </div>
+      </a>
 
-      <div class="pt-brand-copy">
-        <p class="pt-eyebrow">YOUR ACADEMIC RESEARCH WORKSPACE</p>
-        <h1>Good research<br><em>starts with</em><br>good organisation.</h1>
-        <p class="pt-brand-description">
-          Keep your papers, notes and research projects connected in one thoughtful workspace.
-        </p>
-      </div>
+      <button class="pt-mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
 
-      <div class="pt-brand-footer">
-        <span class="pt-leaf-dot"></span>
-        <span>Make room for better ideas.</span>
+      <nav class="pt-main-nav" id="main-navigation" aria-label="Main navigation">
+        <a class="active" href="index.html">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <div class="pt-nav-actions">
+        <a class="pt-nav-signin" href="login.html">Sign in</a>
+        <a class="pt-button pt-button-small" href="register.html">Get started <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="pt-decor pt-decor-one" aria-hidden="true"></div>
-      <div class="pt-decor pt-decor-two" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="pt-hero">
+      <div class="pt-container pt-hero-grid">
+        <div class="pt-hero-copy">
+          <p class="pt-eyebrow"><span class="pt-eyebrow-line"></span> YOUR RESEARCH WORKSPACE</p>
+          <h1>Research, without the <em>scattered tabs.</em></h1>
+          <p class="pt-hero-description">
+            Discover academic papers, keep your thoughts together and move research forward with your team — all in one organised space.
+          </p>
+          <div class="pt-hero-actions">
+            <a class="pt-button" href="register.html">Create your workspace <span aria-hidden="true">↗</span></a>
+            <a class="pt-text-link" href="#features">Explore PaperTrail <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="pt-hero-note">
+            <span class="pt-note-icon" aria-hidden="true">✳</span>
+            <span>Made for curious minds and collaborative research.</span>
+          </div>
+        </div>
+
+        <div class="pt-hero-visual" aria-label="Illustration of the PaperTrail research dashboard">
+          <div class="pt-visual-backdrop"></div>
+          <div class="pt-preview-window">
+            <div class="pt-preview-sidebar">
+              <div class="pt-preview-brand"><span class="pt-mini-mark">P</span><span>PaperTrail</span></div>
+              <div class="pt-preview-nav-item selected"><span>▦</span> Overview</div>
+              <div class="pt-preview-nav-item"><span>⌕</span> Discover</div>
+              <div class="pt-preview-nav-item"><span>☆</span> Saved papers</div>
+              <div class="pt-preview-nav-item"><span>▤</span> Projects</div>
+              <div class="pt-preview-nav-item"><span>◷</span> Assignments</div>
+              <div class="pt-preview-user"><span class="pt-avatar">R</span><span><b>Researcher</b><small>My workspace</small></span></div>
+            </div>
+            <div class="pt-preview-main">
+              <div class="pt-preview-topline"><span>YOUR WORKSPACE</span><span class="pt-preview-search">⌕ &nbsp; Search papers</span></div>
+              <h3>A little progress, every day.</h3>
+              <p class="pt-preview-subtitle">Your research at a glance.</p>
+              <div class="pt-preview-stats">
+                <div><small>Saved papers</small><b>24</b><span>In your library</span></div>
+                <div><small>Active projects</small><b>03</b><span>With your team</span></div>
+              </div>
+              <div class="pt-preview-lower">
+                <div class="pt-preview-progress">
+                  <div><b>Review progress</b><small>This month</small></div>
+                  <div class="pt-ring"><span>72<small>%</small></span></div>
+                  <small class="pt-ring-caption">Reviews completed</small>
+                </div>
+                <div class="pt-preview-papers">
+                  <b>Recently opened</b>
+                  <div class="pt-paper-row"><span class="pt-paper-icon">P</span><span><b>Learning systems</b><small>Research article · 2024</small></span></div>
+                  <div class="pt-paper-row"><span class="pt-paper-icon beige">P</span><span><b>Data and discovery</b><small>Journal article · 2023</small></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pt-floating-note"><span class="pt-floating-check">✓</span><span><b>One step at a time</b><small>Your research stays organised.</small></span></div>
+          <div class="pt-visual-caption">A calmer place for your research.</div>
+        </div>
+      </div>
+      <div class="pt-hero-bottom-rule"></div>
     </section>
 
-    <section class="pt-form-panel">
-      <div class="pt-mobile-brand">
-        <div class="pt-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48">
-            <path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path>
-            <path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path>
-            <path d="M24 12.3v25"></path>
-          </svg>
-        </div>
-        <span>PaperTrail</span>
+    <section class="pt-trust-strip">
+      <div class="pt-container pt-trust-inner">
+        <span>ONE WORKSPACE FOR THE WHOLE RESEARCH JOURNEY</span>
+        <div><span>Discover</span><i>·</i><span>Organise</span><i>·</i><span>Collaborate</span><i>·</i><span>Reflect</span></div>
       </div>
+    </section>
 
-      <div class="pt-form-wrap">
-        <div class="pt-form-heading">
-          <p class="pt-eyebrow">WELCOME BACK</p>
-          <h2>Sign in to your workspace</h2>
-          <p>Pick up where your research left off.</p>
+    <section class="pt-section pt-features" id="features">
+      <div class="pt-container">
+        <div class="pt-section-heading">
+          <div>
+            <p class="pt-eyebrow">WHAT YOU CAN DO</p>
+            <h2>Everything has<br><em>its place.</em></h2>
+          </div>
+          <p>Research involves many moving parts. PaperTrail brings the important ones together so you can spend less time organising and more time thinking.</p>
         </div>
 
-        <form id="login-form" novalidate>
-          <div class="mb-3">
-            <label class="form-label" for="email">Email address</label>
-            <div class="pt-input-wrap">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
-              <input class="form-control pt-input" id="email" name="email" type="email"
-                     placeholder="you@example.com" autocomplete="username" required>
+        <div class="pt-feature-grid">
+          <article class="pt-feature-card">
+            <span class="pt-feature-number">01</span>
+            <div class="pt-feature-icon sage">
+              <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path><path d="M8 10.8h5.6M10.8 8v5.6"></path></svg>
             </div>
-          </div>
-
-          <div class="mb-2">
-            <div class="pt-label-row">
-              <label class="form-label" for="password">Password</label>
+            <h3>Discover papers</h3>
+            <p>Find academic work and keep useful research close at hand.</p>
+            <a href="register.html" class="pt-card-link">Start exploring <span>↗</span></a>
+          </article>
+          <article class="pt-feature-card">
+            <span class="pt-feature-number">02</span>
+            <div class="pt-feature-icon beige">
+              <svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h8"></path></svg>
             </div>
-            <div class="pt-input-wrap">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
-              <input class="form-control pt-input" id="password" name="password" type="password"
-                     placeholder="Enter your password" autocomplete="current-password" required>
-              <button class="pt-show-password" id="toggle-password" type="button" aria-label="Show password">Show</button>
+            <h3>Keep your notes</h3>
+            <p>Save personal thoughts alongside papers, ready when you need them.</p>
+            <a href="register.html" class="pt-card-link">Make space for ideas <span>↗</span></a>
+          </article>
+          <article class="pt-feature-card">
+            <span class="pt-feature-number">03</span>
+            <div class="pt-feature-icon clay">
+              <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 20c0-3.2 2.5-5.5 6-5.5s6 2.3 6 5.5M15 15c3.5-.4 6 1.5 6 4"></path></svg>
             </div>
-          </div>
-
-          <div id="login-message" class="pt-message" role="status" aria-live="polite"></div>
-
-          <button class="btn pt-primary-btn w-100" id="login-button" type="submit">
-            <span class="button-label">Sign in</span>
-            <span class="button-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </button>
-        </form>
-
-        <p class="pt-signup-line">New to PaperTrail? <a href="register.html">Create an account</a></p>
-
-        <div class="pt-api-status">
-          <span class="pt-status-dot"></span>
-          <span id="api-status-text">Checking PaperTrail API…</span>
-          <button type="button" id="check-api" class="pt-check-link">Check again</button>
+            <h3>Work together</h3>
+            <p>Bring your research team into shared projects and paper assignments.</p>
+            <a href="register.html" class="pt-card-link">Build together <span>↗</span></a>
+          </article>
+          <article class="pt-feature-card">
+            <span class="pt-feature-number">04</span>
+            <div class="pt-feature-icon olive">
+              <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"></path><path d="m7 15 4-4 3 2 6-7"></path></svg>
+            </div>
+            <h3>Track your progress</h3>
+            <p>See what is underway, what is complete and what needs attention.</p>
+            <a href="register.html" class="pt-card-link">Keep moving <span>↗</span></a>
+          </article>
         </div>
       </div>
+    </section>
 
-      <footer class="pt-form-footer">
-        <span>PaperTrail</span>
-        <span>Research, thoughtfully organised.</span>
-      </footer>
+    <section class="pt-section pt-how" id="how-it-works">
+      <div class="pt-container pt-how-grid">
+        <div class="pt-how-intro">
+          <p class="pt-eyebrow">A SIMPLE WAY TO WORK</p>
+          <h2>From first paper<br>to <em>shared progress.</em></h2>
+          <p>Whether you're working independently or with a team, keep your research journey connected.</p>
+          <a class="pt-text-link" href="register.html">Get started with PaperTrail <span>↗</span></a>
+        </div>
+        <div class="pt-steps">
+          <article class="pt-step"><span>01</span><div><h3>Find what matters</h3><p>Search for academic papers and save the ones relevant to your work.</p></div></article>
+          <article class="pt-step"><span>02</span><div><h3>Make it yours</h3><p>Add personal notes, organise papers into topics and reflect on your reading.</p></div></article>
+          <article class="pt-step"><span>03</span><div><h3>Move forward together</h3><p>Create projects, work with members and follow review progress.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-about-band" id="about">
+      <div class="pt-container pt-about-inner">
+        <div class="pt-about-mark" aria-hidden="true">P.</div>
+        <div>
+          <p class="pt-eyebrow">THE IDEA BEHIND PAPERTRAIL</p>
+          <h2>Good research deserves<br>a thoughtful workspace.</h2>
+        </div>
+        <p>PaperTrail is designed to make academic reading, organising and collaboration feel a little more connected.</p>
+      </div>
+    </section>
+
+    <section class="pt-cta-section">
+      <div class="pt-container">
+        <div class="pt-cta">
+          <div>
+            <p class="pt-eyebrow">YOUR NEXT IDEA STARTS HERE</p>
+            <h2>Make room for<br><em>better research.</em></h2>
+          </div>
+          <div class="pt-cta-action">
+            <p>Create your workspace and bring your research together.</p>
+            <a class="pt-button pt-button-light" href="register.html">Get started <span aria-hidden="true">↗</span></a>
+            <a class="pt-cta-login" href="login.html">Already have an account? Sign in</a>
+          </div>
+          <div class="pt-cta-orbit orbit-one"></div>
+          <div class="pt-cta-orbit orbit-two"></div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/js/tabler.min.js"></script>
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/api.js"></script>
-  <script src="assets/js/auth.js"></script>
+  <footer class="pt-footer">
+    <div class="pt-container pt-footer-inner">
+      <a class="pt-logo" href="index.html"><span class="pt-logo-mark"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></span><span>PaperTrail</span></a>
+      <p>Research, thoughtfully organised.</p>
+      <div><a href="#features">Features</a><a href="login.html">Sign in</a><a href="register.html">Create account</a></div>
+      <small>© <span id="current-year"></span> PaperTrail</small>
+    </div>
+  </footer>
+
+  <script src="assets/js/home.js"></script>
 </body>
 </html>

@@ -34,7 +34,7 @@ registerForm.addEventListener("submit", async (event) => {
     const result = await PaperTrailAPI.post("/users/register", { full_name, email, password });
     registerMessage.classList.add("success");
     registerMessage.textContent = `Account created for ${result.full_name}. Taking you to sign in…`;
-    setTimeout(() => { window.location.href = "index.html"; }, 1300);
+    setTimeout(() => { window.location.href = "login.html"; }, 1300);
   } catch (error) {
     registerMessage.textContent = error.message;
   } finally {

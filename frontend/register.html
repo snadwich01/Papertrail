@@ -3,74 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#476b57">
+  <meta name="theme-color" content="#F8F3EA">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
   <title>Create account | PaperTrail</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
   <link rel="stylesheet" href="assets/css/papertrail.css">
 </head>
 <body class="pt-auth-page">
-  <main class="pt-auth-shell pt-register-shell">
-    <section class="pt-brand-panel" aria-label="About PaperTrail">
-      <div class="pt-brand">
-        <div class="pt-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg>
-        </div>
-        <span>PaperTrail</span>
-      </div>
-      <div class="pt-brand-copy">
+  <main class="pt-auth-shell">
+    <section class="pt-auth-brand">
+      <a class="pt-logo pt-logo-inverse" href="index.html"><span class="pt-logo-mark"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></span><span>PaperTrail</span></a>
+      <div class="pt-auth-brand-copy">
         <p class="pt-eyebrow">A SPACE FOR YOUR RESEARCH</p>
         <h1>Bring your<br><em>research journey</em><br>together.</h1>
-        <p class="pt-brand-description">Save academic papers, collect your thoughts and collaborate with your research team.</p>
+        <p>Save academic papers, collect your thoughts and collaborate with your research team.</p>
       </div>
-      <div class="pt-brand-footer"><span class="pt-leaf-dot"></span><span>Make room for better ideas.</span></div>
-      <div class="pt-decor pt-decor-one" aria-hidden="true"></div>
-      <div class="pt-decor pt-decor-two" aria-hidden="true"></div>
+      <span class="pt-auth-brand-footer">✳ &nbsp; Make room for better ideas.</span>
+      <div class="pt-auth-orbit"></div>
     </section>
-
-    <section class="pt-form-panel">
-      <div class="pt-mobile-brand">
-        <div class="pt-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></div>
-        <span>PaperTrail</span>
-      </div>
-
-      <div class="pt-form-wrap">
-        <div class="pt-form-heading">
+    <section class="pt-auth-form-panel">
+      <a class="pt-mobile-logo pt-logo" href="index.html"><span class="pt-logo-mark"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></span><span>PaperTrail</span></a>
+      <div class="pt-auth-form-wrap">
+        <a class="pt-back-home" href="index.html">← Back to homepage</a>
+        <div class="pt-auth-heading">
           <p class="pt-eyebrow">GET STARTED</p>
           <h2>Create your account</h2>
           <p>Set up your personal research workspace.</p>
         </div>
-
         <form id="register-form" novalidate>
-          <div class="mb-3">
-            <label class="form-label" for="full-name">Full name</label>
-            <input class="form-control pt-input pt-input-no-icon" id="full-name" name="full_name" type="text" placeholder="Your name" autocomplete="name" minlength="2" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="email">Email address</label>
-            <input class="form-control pt-input pt-input-no-icon" id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="password">Password</label>
-            <input class="form-control pt-input pt-input-no-icon" id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
-          </div>
-          <div class="mb-2">
-            <label class="form-label" for="confirm-password">Confirm password</label>
-            <input class="form-control pt-input pt-input-no-icon" id="confirm-password" name="confirm_password" type="password" placeholder="Enter the password again" autocomplete="new-password" required>
-          </div>
+          <div class="mb-3"><label class="form-label" for="full-name">Full name</label><input class="form-control pt-input pt-input-plain" id="full-name" name="full_name" type="text" placeholder="Your name" autocomplete="name" minlength="2" required></div>
+          <div class="mb-3"><label class="form-label" for="email">Email address</label><input class="form-control pt-input pt-input-plain" id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></div>
+          <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control pt-input pt-input-plain" id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required></div>
+          <div class="mb-2"><label class="form-label" for="confirm-password">Confirm password</label><input class="form-control pt-input pt-input-plain" id="confirm-password" name="confirm_password" type="password" placeholder="Enter the password again" autocomplete="new-password" required></div>
           <div id="register-message" class="pt-message" role="status" aria-live="polite"></div>
-          <button class="btn pt-primary-btn w-100" id="register-button" type="submit">
-            <span class="button-label">Create account</span>
-            <span class="button-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-          </button>
+          <button class="btn pt-button pt-auth-submit w-100" id="register-button" type="submit"><span class="button-label">Create account</span><span class="button-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span><span aria-hidden="true">↗</span></button>
         </form>
-        <p class="pt-signup-line">Already have an account? <a href="index.html">Sign in</a></p>
+        <p class="pt-auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
       </div>
-      <footer class="pt-form-footer"><span>PaperTrail</span><span>Research, thoughtfully organised.</span></footer>
+      <footer class="pt-auth-footer"><a href="index.html">PaperTrail</a><span>Research, thoughtfully organised.</span></footer>
     </section>
   </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/js/tabler.min.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
   <script src="assets/js/register.js"></script>

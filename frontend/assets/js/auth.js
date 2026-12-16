@@ -1,4 +1,4 @@
-/* This file handles login and checks whether the backend is reachable. */
+/* This file handles login and checks whether FastAPI and the database respond. */
 const loginForm = document.getElementById("login-form");
 const loginMessage = document.getElementById("login-message");
 const loginButton = document.getElementById("login-button");
@@ -21,9 +21,14 @@ async function checkApiStatus() {
   apiStatusDot.classList.remove("online", "offline");
 
   try {
-    await PaperTrailAPI.get("/test-db");
-    apiStatusText.textContent = "PaperTrail API is reachable";
-    apiStatusDot.classList.add("online");
+    const result = await PaperTrailAPI.get("/test-db");
+    if (result.message && result.message.toLowerCase().includes("successful")) {
+      apiStatusText.textContent = "PaperTrail API and database are connected";
+      apiStatusDot.classList.add("online");
+    } else {
+      apiStatusText.textContent = "API responded, but database connection needs attention";
+      apiStatusDot.classList.add("offline");
+    }
   } catch (error) {
     apiStatusText.textContent = "API unavailable — start the backend";
     apiStatusDot.classList.add("offline");
@@ -46,7 +51,7 @@ loginForm.addEventListener("submit", async (event) => {
   try {
     const result = await PaperTrailAPI.post("/users/login", { email, password });
 
-    /* Keep the JWT token so later pages can make authenticated API requests. */
+    /* Keep the JWT token so private pages can make authenticated API requests. */
     localStorage.setItem("papertrail_access_token", result.access_token);
     localStorage.setItem("papertrail_user_id", String(result.user_id));
     localStorage.setItem("papertrail_full_name", result.full_name || "");
@@ -64,7 +69,6 @@ document.getElementById("toggle-password").addEventListener("click", () => {
   const showPassword = passwordInput.type === "password";
   passwordInput.type = showPassword ? "text" : "password";
   document.getElementById("toggle-password").textContent = showPassword ? "Hide" : "Show";
-  document.getElementById("toggle-password").setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
 });
 
 document.getElementById("check-api").addEventListener("click", checkApiStatus);

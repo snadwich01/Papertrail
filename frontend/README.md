@@ -1,63 +1,81 @@
-# PaperTrail frontend starter
+# PaperTrail — Stage 1 frontend
 
-This is the first frontend package for PaperTrail. It contains a light-mode login and registration experience built on **Tabler Core**, customized with the agreed Sage & Editorial design direction.
+This is the first public-facing website package for PaperTrail. It uses **Tabler Core** as the UI foundation, with custom HTML, CSS and JavaScript for the agreed Sage & Editorial design.
 
-## Agreed design choices
+## Design decisions
 
-- UI foundation: Tabler Core (official `@tabler/core` package, loaded from jsDelivr CDN)
-- Style: Sage & Editorial
-- Primary colour: forest sage `#476B57`
-- Secondary colour: soft sage `#A8B9A5`
-- Background: warm beige `#E9E0D0`
-- Surface: warm cream `#F8F5ED`
-- Density: balanced
+- UI framework: Tabler Core (`@tabler/core`), loaded from jsDelivr CDN
+- Styling: custom PaperTrail CSS on top of Tabler
+- Colour direction: Terracotta & Sage — forest sage `#455B4B`, soft sage `#8B9B83`, terracotta `#B96F54`, warm sand `#E7D6C5` and warm cream `#F8F3EA`
+- Typography: Lora for headings + Geist for body text and interface elements
+- Layout: balanced, responsive and research-focused
 - First theme: light mode
-- Dark mode: planned for a later stage
-- First page: login
+- Fonts are loaded from Google Fonts; an internet connection is needed to download them.
+- Code: plain HTML, CSS and JavaScript — no React, Vue, Node.js or build step
 
-## Files
+## Approved visual identity
 
-- `index.html` — login page
-- `register.html` — account registration page
-- `dashboard.html` — simple authenticated landing page after login
-- `assets/css/papertrail.css` — PaperTrail colour palette and page styling
-- `assets/js/config.js` — FastAPI base URL
+- Headings: Lora
+- Body and interface: Geist
+- Main palette: `#455B4B` forest sage, `#8B9B83` sage, `#B96F54` terracotta, `#E7D6C5` warm sand, `#F8F3EA` warm cream
+- Primary action buttons use terracotta; navigation and supporting elements use sage/forest green.
+
+## What's included
+
+- `index.html` — public homepage
+- `login.html` — login page connected to `POST /users/login`
+- `register.html` — registration page connected to `POST /users/register`
+- `dashboard.html` — private post-login landing page; verifies the token through `GET /users/me`
+- `assets/css/papertrail.css` — all PaperTrail colours, layout and responsive styling
+- `assets/js/config.js` — FastAPI server address
 - `assets/js/api.js` — shared API request helper
-- `assets/js/auth.js` — login and API status check
+- `assets/js/home.js` — mobile navigation and footer year
+- `assets/js/auth.js` — login and API/database status check
 - `assets/js/register.js` — registration
-- `assets/js/dashboard.js` — checks the logged-in user and handles logout
-- `docs/PaperTrail_Complete_Feature_Testing_Guide.docx` — the feature-testing document
+- `assets/js/dashboard.js` — authenticated user check and logout
 
-## Before opening the frontend
+## Install the frontend
 
-### 1. Start the database and backend
+1. In your main PaperTrail folder, rename the old `frontend` folder to `frontend_backup` (this keeps your previous working version safe).
+2. Extract this ZIP into the main PaperTrail folder. It will create a new `frontend` folder.
+3. Do not replace or delete `backend`, `database`, `.venv`, `.env` or any other project folder.
+4. Open the new `frontend` folder in VS Code.
+
+## Run the backend
 
 1. Start MySQL in XAMPP.
-2. Open the PaperTrail project in VS Code.
-3. Activate your existing Python virtual environment.
-4. Start FastAPI from the `backend` folder:
+2. Open the main PaperTrail project folder in VS Code.
+3. Open Terminal.
+4. Activate the virtual environment if it is stored in the project root:
+
+   `.\.venv\Scripts\Activate.ps1`
+
+5. Move into the backend folder:
+
+   `cd backend`
+
+6. Start FastAPI:
 
    `uvicorn main:app --reload`
 
-5. Confirm that `http://127.0.0.1:8000/docs` opens.
+7. Confirm Swagger opens at `http://127.0.0.1:8000/docs`.
 
-### 2. Allow the frontend to call FastAPI (one small backend configuration addition)
+## Run the frontend
 
-Browsers block requests from the frontend's local web address to the API unless FastAPI allows that origin. This requires adding CORS middleware to the existing `backend/main.py`. This does **not** replace any backend routes or database code.
+1. Install the VS Code extension **Live Server** by Ritwick Dey if it is not installed.
+2. In VS Code, open `frontend/index.html`.
+3. Right-click inside the file and choose **Open with Live Server**.
+4. The public homepage should open in your browser, usually at `http://127.0.0.1:5500/frontend/index.html`.
 
-Add this import near the other imports:
+## CORS requirement
+
+The browser frontend and FastAPI API run at different local origins. FastAPI must allow the Live Server origin. The `backend/main.py` file should already include this middleware from the earlier backend CORS update:
 
 ```python
 from fastapi.middleware.cors import CORSMiddleware
 ```
 
-Immediately after this existing line:
-
-```python
-app = FastAPI(title="PaperTrail API")
-```
-
-add:
+and immediately after creating the app:
 
 ```python
 app.add_middleware(
@@ -72,61 +90,34 @@ app.add_middleware(
 )
 ```
 
-Save `main.py`. Uvicorn should reload automatically. Keep the existing router imports and `app.include_router(...)` lines unchanged.
+If Live Server uses a different port, add its exact origin to `allow_origins`.
 
-### 3. Open the frontend with VS Code Live Server
+## Test in this order
 
-1. In VS Code, open the Extensions panel.
-2. Search for **Live Server** by Ritwick Dey and install it if you do not already have it.
-3. Open `frontend/index.html`.
-4. Right-click inside the file and choose **Open with Live Server**.
-5. The browser should open at an address similar to `http://127.0.0.1:5500/frontend/` or `http://127.0.0.1:5500/`.
+1. Visit the public homepage. Check the navigation, feature links, page sections and footer.
+2. Click **Sign in**. Confirm `login.html` opens.
+3. Check that the login page status says the API and database are connected.
+4. Sign in with an existing PaperTrail account.
+5. Confirm you reach `dashboard.html` and see the correct full name and email.
+6. Click **Sign out**. Confirm you return to the public homepage.
+7. Click **Get started** or **Create an account** and test registration with a new email address.
 
-If Live Server uses a different port, update the allowed origins in `main.py` to match the browser address.
+Previous test account example:
+- Email: `owner@example.com`
+- Password: `1234567890`
 
-## API connection
+Use this only if that account and password still exist in your current database.
 
-The frontend currently connects to:
+## Important notes
 
-`http://127.0.0.1:8000`
+- This package changes only the `frontend/` folder. It does not replace backend code or change the database.
+- The current dashboard is an authenticated landing page, not the completed feature dashboard. We will connect the real papers, notes, projects, assignments and topics in later stages.
+- Tabler Core is loaded from the CDN, so an internet connection is needed to load the framework files.
+- The frontend stores the JWT token in browser `localStorage` for this beginner project. Do not use a shared/public computer for real sensitive accounts, and never commit tokens or passwords to GitHub.
+- Do not upload `.env` files or private credentials to GitHub.
 
-If your FastAPI server uses a different address or port, edit `assets/js/config.js`.
+## Official Tabler references
 
-The login page sends:
-
-`POST /users/login`
-
-with:
-
-```json
-{
-  "email": "owner@example.com",
-  "password": "1234567890"
-}
-```
-
-Use the actual account credentials you created. The example above is the previous test owner account from the project conversation; if the database was reset or the password changed, use the current credentials.
-
-After a successful login, the JWT access token is stored in the browser's `localStorage`. The dashboard calls `GET /users/me` using that token. Sign out clears the stored token and user details.
-
-Registration sends:
-
-`POST /users/register`
-
-with `full_name`, `email` and `password`.
-
-## Tabler and internet connection
-
-Tabler Core CSS and JavaScript are loaded from the official jsDelivr CDN. An internet connection is required for those Tabler files to load. The PaperTrail custom CSS and JavaScript are stored locally in this frontend folder.
-
-Official Tabler resources:
 - https://github.com/tabler/tabler
 - https://docs.tabler.io/
 - https://preview.tabler.io/
-
-## Important
-
-- This package only adds files inside `frontend/`; it does not overwrite your backend.
-- The only backend change needed for browser-based API requests is the small CORS middleware addition above.
-- The dashboard is intentionally a simple signed-in landing page for now. We will build the actual research dashboard after confirming login works.
-- Do not commit passwords, JWT tokens or `.env` files to GitHub.

@@ -1,8 +1,8 @@
-/* This page confirms that login worked and checks the saved token with the API. */
+/* This page checks the login token and displays the account returned by FastAPI. */
 const token = localStorage.getItem("papertrail_access_token");
 
 if (!token) {
-  window.location.href = "index.html";
+  window.location.href = "login.html";
 } else {
   PaperTrailAPI.get("/users/me")
     .then((user) => {
@@ -13,7 +13,7 @@ if (!token) {
       localStorage.removeItem("papertrail_access_token");
       localStorage.removeItem("papertrail_user_id");
       localStorage.removeItem("papertrail_full_name");
-      window.location.href = "index.html";
+      window.location.href = "login.html";
     });
 }
 

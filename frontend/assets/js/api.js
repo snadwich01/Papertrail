@@ -1,4 +1,4 @@
-/* This helper sends requests from the frontend to the PaperTrail FastAPI backend. */
+/* One shared helper for sending requests from the website to FastAPI. */
 const PaperTrailAPI = {
   async request(path, options = {}) {
     const token = localStorage.getItem("papertrail_access_token");
@@ -18,7 +18,7 @@ const PaperTrailAPI = {
         headers
       });
     } catch (error) {
-      throw new Error("Cannot reach the PaperTrail API. Make sure FastAPI is running and CORS is configured.");
+      throw new Error("Cannot reach PaperTrail. Check that FastAPI is running and browser access is allowed.");
     }
 
     const responseText = await response.text();

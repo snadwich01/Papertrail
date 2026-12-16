@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F3EA">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+  <title>Sign in | PaperTrail</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
+  <link rel="stylesheet" href="assets/css/papertrail.css">
+</head>
+<body class="pt-auth-page">
+  <main class="pt-auth-shell">
+    <section class="pt-auth-brand">
+      <a class="pt-logo pt-logo-inverse" href="index.html">
+        <span class="pt-logo-mark"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></span><span>PaperTrail</span>
+      </a>
+      <div class="pt-auth-brand-copy">
+        <p class="pt-eyebrow">YOUR RESEARCH WORKSPACE</p>
+        <h1>Good research<br><em>starts with</em><br>good organisation.</h1>
+        <p>Keep your papers, notes and research projects connected in one thoughtful workspace.</p>
+      </div>
+      <span class="pt-auth-brand-footer">✳ &nbsp; Make room for better ideas.</span>
+        <div class="pt-auth-orbit"></div>
+    </section>
+
+    <section class="pt-auth-form-panel">
+      <a class="pt-mobile-logo pt-logo" href="index.html"><span class="pt-logo-mark"><svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg></span><span>PaperTrail</span></a>
+      <div class="pt-auth-form-wrap">
+        <a class="pt-back-home" href="index.html">← Back to homepage</a>
+        <div class="pt-auth-heading">
+          <p class="pt-eyebrow">WELCOME BACK</p>
+          <h2>Sign in to your workspace</h2>
+          <p>Pick up where your research left off.</p>
+        </div>
+        <form id="login-form" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email address</label>
+            <div class="pt-field-wrap">
+              <span class="pt-field-icon">✉</span>
+              <input class="form-control pt-input" id="email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="password">Password</label>
+            <div class="pt-field-wrap">
+              <span class="pt-field-icon">⌑</span>
+              <input class="form-control pt-input pt-password-input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button class="pt-show-password" id="toggle-password" type="button">Show</button>
+            </div>
+          </div>
+          <div id="login-message" class="pt-message" role="status" aria-live="polite"></div>
+          <button class="btn pt-button pt-auth-submit w-100" id="login-button" type="submit">
+            <span class="button-label">Sign in</span>
+            <span class="button-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+        <p class="pt-auth-switch">New to PaperTrail? <a href="register.html">Create an account</a></p>
+        <div class="pt-api-status"><span class="pt-status-dot"></span><span id="api-status-text">Checking PaperTrail API…</span><button type="button" id="check-api" class="pt-check-link">Check again</button></div>
+      </div>
+      <footer class="pt-auth-footer"><a href="index.html">PaperTrail</a><span>Research, thoughtfully organised.</span></footer>
+    </section>
+  </main>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>

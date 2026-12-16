@@ -1,1 +1,0 @@
-Extract the frontend folder into the main PaperTrail repository folder. Do not replace or delete backend files. Then open frontend/README.md and follow its setup steps.

@@ -1,2 +1,2 @@
-/* Change this only if your FastAPI server uses a different address or port. */
+/* The address where our FastAPI backend is running. */
 const API_BASE_URL = "http://127.0.0.1:8000";
