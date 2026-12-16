@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -100,7 +99,6 @@ def create_project(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Remove unnecessary spaces from the project name
     project_name = project.project_name.strip()
 
     if not project_name:
@@ -109,10 +107,8 @@ def create_project(
             detail="Project name cannot be empty."
         )
 
-    # Connect to the database
     with engine.begin() as connection:
 
-        # Generate a new project ID
         project_id = connection.execute(
             text("""
                 SELECT COALESCE(MAX(project_id), 0) + 1
@@ -120,7 +116,6 @@ def create_project(
             """)
         ).fetchone()[0]
 
-        # Save the new project
         connection.execute(
             text("""
                 INSERT INTO project
@@ -132,7 +127,7 @@ def create_project(
                 "project_id": project_id,
                 "owner_user_id": user_id,
                 "project_name": project_name,
-                "description": project.description
+                "description": project.description.strip() if project.description else None
             }
         )
 
@@ -168,10 +163,8 @@ def get_my_projects(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.connect() as connection:
 
-        # Find projects belonging to this user
         result = connection.execute(
             text("""
                 SELECT DISTINCT
@@ -198,7 +191,6 @@ def get_my_projects(
             {"user_id": user_id}
         )
 
-        # Get all matching projects
         projects = result.mappings().all()
 
     return {
@@ -217,16 +209,11 @@ def get_project_details(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.connect() as connection:
 
-        # Find the requested project
         project = get_project(connection, project_id)
-
-        # Only project members and the owner can view it
         check_project_access(connection, project, user_id)
 
-        # Get the owner's name
         owner = connection.execute(
             text("""
                 SELECT full_name
@@ -236,7 +223,6 @@ def get_project_details(
             {"owner_user_id": project.owner_user_id}
         ).fetchone()
 
-        # Get the logged-in user's project role
         membership = connection.execute(
             text("""
                 SELECT role
@@ -274,7 +260,6 @@ def add_project_member(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Convert the email to lowercase and remove spaces
     email = member.email.strip().lower()
 
     if "@" not in email:
@@ -283,16 +268,11 @@ def add_project_member(
             detail="Please enter a valid email address."
         )
 
-    # Connect to the database
     with engine.begin() as connection:
 
-        # Find the project
         project = get_project(connection, project_id)
-
-        # Only the owner can add members
         check_project_owner(project, user_id)
 
-        # Find the registered user using their email
         new_member = connection.execute(
             text("""
                 SELECT user_id, full_name
@@ -308,7 +288,6 @@ def add_project_member(
                 detail="No registered user was found with this email."
             )
 
-        # Check whether this user is already a member
         existing_member = connection.execute(
             text("""
                 SELECT user_id
@@ -328,7 +307,6 @@ def add_project_member(
                 detail="This user is already a member of the project."
             )
 
-        # Add the user as a project member
         connection.execute(
             text("""
                 INSERT INTO project_membership
@@ -361,16 +339,11 @@ def get_project_members(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.connect() as connection:
 
-        # Find the project
         project = get_project(connection, project_id)
-
-        # Only project members and the owner can view the member list
         check_project_access(connection, project, user_id)
 
-        # Get all members of this project
         result = connection.execute(
             text("""
                 SELECT
@@ -391,13 +364,88 @@ def get_project_members(
             {"project_id": project_id}
         )
 
-        # Get all matching members
         members = result.mappings().all()
 
     return {
         "project_id": project_id,
         "total_members": len(members),
         "members": [dict(member) for member in members]
+    }
+
+
+# =========================================
+# REMOVE A MEMBER FROM A PROJECT
+# =========================================
+
+@router.delete("/{project_id}/members/{member_user_id}")
+def remove_project_member(
+    project_id: int,
+    member_user_id: int,
+    user_id: int = Depends(get_current_user)
+):
+
+    with engine.begin() as connection:
+
+        project = get_project(connection, project_id)
+        check_project_owner(project, user_id)
+
+        # The owner is automatically a member and cannot remove themselves here.
+        if member_user_id == project.owner_user_id:
+            raise HTTPException(
+                status_code=400,
+                detail="The project owner cannot be removed from their own project."
+            )
+
+        existing_member = connection.execute(
+            text("""
+                SELECT user_id
+                FROM project_membership
+                WHERE project_id = :project_id
+                AND user_id = :member_user_id
+            """),
+            {
+                "project_id": project_id,
+                "member_user_id": member_user_id
+            }
+        ).fetchone()
+
+        if not existing_member:
+            raise HTTPException(
+                status_code=404,
+                detail="This user is not a member of the project."
+            )
+
+        # Remove this member's assignments in this project before removing membership.
+        # The academic papers, personal notes, and comments are not deleted.
+        deleted_assignments = connection.execute(
+            text("""
+                DELETE FROM paper_task_allocation
+                WHERE project_id = :project_id
+                AND assigned_to = :member_user_id
+            """),
+            {
+                "project_id": project_id,
+                "member_user_id": member_user_id
+            }
+        )
+
+        connection.execute(
+            text("""
+                DELETE FROM project_membership
+                WHERE project_id = :project_id
+                AND user_id = :member_user_id
+            """),
+            {
+                "project_id": project_id,
+                "member_user_id": member_user_id
+            }
+        )
+
+    return {
+        "message": "Project member removed successfully!",
+        "project_id": project_id,
+        "user_id": member_user_id,
+        "deleted_assignments": deleted_assignments.rowcount
     }
 
 
@@ -412,16 +460,11 @@ def add_paper_to_project(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.begin() as connection:
 
-        # Find the project
         project = get_project(connection, project_id)
-
-        # Only the owner can add papers
         check_project_owner(project, user_id)
 
-        # Check whether the academic paper exists
         existing_paper = connection.execute(
             text("""
                 SELECT paper_id
@@ -437,7 +480,6 @@ def add_paper_to_project(
                 detail="Academic paper not found."
             )
 
-        # Check whether this paper is already in the project
         project_paper = connection.execute(
             text("""
                 SELECT paper_id
@@ -457,7 +499,6 @@ def add_paper_to_project(
                 detail="This paper is already in the project."
             )
 
-        # Add the paper to the project
         connection.execute(
             text("""
                 INSERT INTO project_paper
@@ -488,16 +529,11 @@ def get_project_papers(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.connect() as connection:
 
-        # Find the project
         project = get_project(connection, project_id)
-
-        # Only project members and the owner can view shared papers
         check_project_access(connection, project, user_id)
 
-        # Get all papers shared with this project
         result = connection.execute(
             text("""
                 SELECT
@@ -521,7 +557,6 @@ def get_project_papers(
             {"project_id": project_id}
         )
 
-        # Get all matching papers
         papers = result.mappings().all()
 
     return {
@@ -542,16 +577,11 @@ def remove_paper_from_project(
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.begin() as connection:
 
-        # Find the project
         project = get_project(connection, project_id)
-
-        # Only the owner can remove papers
         check_project_owner(project, user_id)
 
-        # Check whether this paper belongs to the project
         project_paper = connection.execute(
             text("""
                 SELECT paper_id
@@ -571,7 +601,6 @@ def remove_paper_from_project(
                 detail="This paper is not in the project."
             )
 
-        # Remove assignments linked to this project and paper
         deleted_assignments = connection.execute(
             text("""
                 DELETE FROM paper_task_allocation
@@ -584,7 +613,6 @@ def remove_paper_from_project(
             }
         )
 
-        # Remove the paper from the project
         connection.execute(
             text("""
                 DELETE FROM project_paper

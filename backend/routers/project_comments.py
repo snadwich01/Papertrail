@@ -1,65 +1,74 @@
-
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from database import engine
 from services.auth import get_current_user
 
-# Reuse the project access checks from our Projects feature
-from routers.projects import get_project, check_project_access
 
-
-# Create a router for project paper comments
+# Project comments are visible only to members of the relevant project.
 router = APIRouter(
     prefix="/project-comments",
-    tags=["Project Paper Comments"]
+    tags=["Project Comments"]
 )
 
 
-# Define the information needed to create a comment
-class CommentCreate(BaseModel):
-    project_id: int
-    paper_id: int
-    comment_content: str = Field(..., min_length=1)
+# The comment contains one general description, not separate review sections.
+class ProjectCommentCreate(BaseModel):
+    comment_content: str = Field(..., min_length=1, max_length=5000)
 
 
-# Define the information needed to edit a comment
-class CommentUpdate(BaseModel):
-    comment_content: str = Field(..., min_length=1)
+class ProjectCommentUpdate(BaseModel):
+    comment_content: str = Field(..., min_length=1, max_length=5000)
 
 
-# Find an existing comment using its ID
-def get_comment(connection, comment_id: int):
+# Check that the project exists and the logged-in user belongs to it.
+def check_project_access(connection, project_id: int, user_id: int):
 
-    comment = connection.execute(
+    project = connection.execute(
         text("""
-            SELECT
-                comment_id,
-                user_id,
-                project_id,
-                paper_id,
-                comment_content,
-                created_at
-            FROM project_comment
-            WHERE comment_id = :comment_id
+            SELECT project_id, owner_user_id
+            FROM project
+            WHERE project_id = :project_id
         """),
-        {"comment_id": comment_id}
+        {"project_id": project_id}
     ).fetchone()
 
-    if not comment:
+    if not project:
         raise HTTPException(
             status_code=404,
-            detail="Comment not found."
+            detail="Project not found."
         )
 
-    return comment
+    # The project owner is allowed to access the project.
+    if project.owner_user_id == user_id:
+        return
+
+    # Other users must be registered project members.
+    membership = connection.execute(
+        text("""
+            SELECT user_id
+            FROM project_membership
+            WHERE project_id = :project_id
+            AND user_id = :user_id
+        """),
+        {
+            "project_id": project_id,
+            "user_id": user_id
+        }
+    ).fetchone()
+
+    if not membership:
+        raise HTTPException(
+            status_code=403,
+            detail="You are not a member of this project."
+        )
 
 
-# Check whether a paper belongs to the selected project
-def check_paper_in_project(connection, project_id: int, paper_id: int):
+# A project comment must refer to a paper that is actually in that project.
+def check_project_paper(connection, project_id: int, paper_id: int):
 
-    paper = connection.execute(
+    project_paper = connection.execute(
         text("""
             SELECT project_id, paper_id
             FROM project_paper
@@ -72,113 +81,36 @@ def check_paper_in_project(connection, project_id: int, paper_id: int):
         }
     ).fetchone()
 
-    if not paper:
+    if not project_paper:
         raise HTTPException(
             status_code=404,
-            detail="This academic paper is not part of this project."
+            detail="This academic paper is not part of the selected project."
         )
 
 
 # =========================================
-# CREATE A COMMENT
+# VIEW COMMENTS FOR A PAPER IN A PROJECT
 # =========================================
 
-@router.post("/")
-def create_comment(
-    comment: CommentCreate,
-    user_id: int = Depends(get_current_user)
-):
-
-    # Remove unnecessary spaces from the comment
-    comment_content = comment.comment_content.strip()
-
-    if not comment_content:
-        raise HTTPException(
-            status_code=400,
-            detail="Comment cannot be empty."
-        )
-
-    # Connect to the database
-    with engine.begin() as connection:
-
-        # Find the project
-        project = get_project(connection, comment.project_id)
-
-        # Only project members and the owner can comment
-        check_project_access(connection, project, user_id)
-
-        # Make sure the paper belongs to this project
-        check_paper_in_project(
-            connection,
-            comment.project_id,
-            comment.paper_id
-        )
-
-        # Generate a new comment ID
-        comment_id = connection.execute(
-            text("""
-                SELECT COALESCE(MAX(comment_id), 0) + 1
-                FROM project_comment
-            """)
-        ).fetchone()[0]
-
-        # Save the comment in the database
-        connection.execute(
-            text("""
-                INSERT INTO project_comment
-                (comment_id, user_id, project_id, paper_id, comment_content)
-                VALUES
-                (:comment_id, :user_id, :project_id, :paper_id, :comment_content)
-            """),
-            {
-                "comment_id": comment_id,
-                "user_id": user_id,
-                "project_id": comment.project_id,
-                "paper_id": comment.paper_id,
-                "comment_content": comment_content
-            }
-        )
-
-    return {
-        "message": "Comment created successfully!",
-        "comment_id": comment_id,
-        "user_id": user_id,
-        "project_id": comment.project_id,
-        "paper_id": comment.paper_id,
-        "comment_content": comment_content
-    }
-
-
-# =========================================
-# VIEW ALL COMMENTS ON A PROJECT PAPER
-# =========================================
-
-@router.get("/projects/{project_id}/papers/{paper_id}")
-def get_paper_comments(
+@router.get("/{project_id}/{paper_id}")
+def get_project_comments(
     project_id: int,
     paper_id: int,
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.connect() as connection:
 
-        # Find the project
-        project = get_project(connection, project_id)
+        # Only project members can view project-specific comments.
+        check_project_access(connection, project_id, user_id)
+        check_project_paper(connection, project_id, paper_id)
 
-        # Only project members and the owner can view comments
-        check_project_access(connection, project, user_id)
-
-        # Make sure the paper belongs to this project
-        check_paper_in_project(connection, project_id, paper_id)
-
-        # Get all comments and the names of their authors
         result = connection.execute(
             text("""
                 SELECT
                     project_comment.comment_id,
                     project_comment.user_id,
-                    `user`.full_name AS author_name,
+                    `user`.full_name,
                     project_comment.project_id,
                     project_comment.paper_id,
                     project_comment.comment_content,
@@ -192,7 +124,8 @@ def get_paper_comments(
                 WHERE project_comment.project_id = :project_id
                 AND project_comment.paper_id = :paper_id
 
-                ORDER BY project_comment.created_at ASC
+                ORDER BY project_comment.created_at ASC,
+                         project_comment.comment_id ASC
             """),
             {
                 "project_id": project_id,
@@ -200,7 +133,6 @@ def get_paper_comments(
             }
         )
 
-        # Get all matching comments
         comments = result.mappings().all()
 
     return {
@@ -212,67 +144,18 @@ def get_paper_comments(
 
 
 # =========================================
-# VIEW ONE COMMENT
+# ADD A COMMENT TO A PROJECT PAPER
 # =========================================
 
-@router.get("/{comment_id}")
-def get_comment_details(
-    comment_id: int,
+@router.post("/{project_id}/{paper_id}")
+def create_project_comment(
+    project_id: int,
+    paper_id: int,
+    comment: ProjectCommentCreate,
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
-    with engine.connect() as connection:
-
-        # Find the requested comment
-        comment = get_comment(connection, comment_id)
-
-        # Find the project associated with this comment
-        project = get_project(connection, comment.project_id)
-
-        # Only project members and the owner can view it
-        check_project_access(connection, project, user_id)
-
-        # Get the comment together with its author's name
-        result = connection.execute(
-            text("""
-                SELECT
-                    project_comment.comment_id,
-                    project_comment.user_id,
-                    `user`.full_name AS author_name,
-                    project_comment.project_id,
-                    project_comment.paper_id,
-                    project_comment.comment_content,
-                    project_comment.created_at
-
-                FROM project_comment
-
-                JOIN `user`
-                ON project_comment.user_id = `user`.user_id
-
-                WHERE project_comment.comment_id = :comment_id
-            """),
-            {"comment_id": comment_id}
-        )
-
-        comment_details = result.mappings().first()
-
-    return dict(comment_details)
-
-
-# =========================================
-# EDIT YOUR OWN COMMENT
-# =========================================
-
-@router.put("/{comment_id}")
-def update_comment(
-    comment_id: int,
-    updated_comment: CommentUpdate,
-    user_id: int = Depends(get_current_user)
-):
-
-    # Remove unnecessary spaces from the updated comment
-    comment_content = updated_comment.comment_content.strip()
+    comment_content = comment.comment_content.strip()
 
     if not comment_content:
         raise HTTPException(
@@ -280,84 +163,180 @@ def update_comment(
             detail="Comment cannot be empty."
         )
 
-    # Connect to the database
     with engine.begin() as connection:
 
-        # Find the comment
-        comment = get_comment(connection, comment_id)
+        # Confirm that this user can access this project and paper.
+        check_project_access(connection, project_id, user_id)
+        check_project_paper(connection, project_id, paper_id)
 
-        # Find the project associated with the comment
-        project = get_project(connection, comment.project_id)
+        # Generate the next comment ID, following the existing database design.
+        comment_id = connection.execute(
+            text("""
+                SELECT COALESCE(MAX(comment_id), 0) + 1
+                FROM project_comment
+            """)
+        ).fetchone()[0]
 
-        # Check whether the user still belongs to the project
-        check_project_access(connection, project, user_id)
+        connection.execute(
+            text("""
+                INSERT INTO project_comment
+                (
+                    comment_id,
+                    user_id,
+                    project_id,
+                    paper_id,
+                    comment_content
+                )
+                VALUES
+                (
+                    :comment_id,
+                    :user_id,
+                    :project_id,
+                    :paper_id,
+                    :comment_content
+                )
+            """),
+            {
+                "comment_id": comment_id,
+                "user_id": user_id,
+                "project_id": project_id,
+                "paper_id": paper_id,
+                "comment_content": comment_content
+            }
+        )
 
-        # Only the person who wrote the comment can edit it
-        if comment.user_id != user_id:
+    return {
+        "message": "Project comment added successfully!",
+        "comment_id": comment_id,
+        "project_id": project_id,
+        "paper_id": paper_id
+    }
+
+
+# =========================================
+# EDIT THE LOGGED-IN USER'S OWN COMMENT
+# =========================================
+
+@router.put("/{comment_id}")
+def update_project_comment(
+    comment_id: int,
+    comment: ProjectCommentUpdate,
+    user_id: int = Depends(get_current_user)
+):
+
+    comment_content = comment.comment_content.strip()
+
+    if not comment_content:
+        raise HTTPException(
+            status_code=400,
+            detail="Comment cannot be empty."
+        )
+
+    with engine.begin() as connection:
+
+        existing_comment = connection.execute(
+            text("""
+                SELECT comment_id, user_id, project_id
+                FROM project_comment
+                WHERE comment_id = :comment_id
+            """),
+            {"comment_id": comment_id}
+        ).fetchone()
+
+        if not existing_comment:
+            raise HTTPException(
+                status_code=404,
+                detail="Project comment not found."
+            )
+
+        # The user must still belong to the project.
+        check_project_access(
+            connection,
+            existing_comment.project_id,
+            user_id
+        )
+
+        # Users may edit only comments they wrote themselves.
+        if existing_comment.user_id != user_id:
             raise HTTPException(
                 status_code=403,
                 detail="You can only edit your own comments."
             )
 
-        # Save the updated comment
         connection.execute(
             text("""
                 UPDATE project_comment
                 SET comment_content = :comment_content
                 WHERE comment_id = :comment_id
+                AND user_id = :user_id
             """),
             {
                 "comment_content": comment_content,
-                "comment_id": comment_id
+                "comment_id": comment_id,
+                "user_id": user_id
             }
         )
 
     return {
-        "message": "Comment updated successfully!",
-        "comment_id": comment_id,
-        "comment_content": comment_content
+        "message": "Project comment updated successfully!",
+        "comment_id": comment_id
     }
 
 
 # =========================================
-# DELETE YOUR OWN COMMENT
+# DELETE THE LOGGED-IN USER'S OWN COMMENT
 # =========================================
 
 @router.delete("/{comment_id}")
-def delete_comment(
+def delete_project_comment(
     comment_id: int,
     user_id: int = Depends(get_current_user)
 ):
 
-    # Connect to the database
     with engine.begin() as connection:
 
-        # Find the comment
-        comment = get_comment(connection, comment_id)
+        existing_comment = connection.execute(
+            text("""
+                SELECT comment_id, user_id, project_id
+                FROM project_comment
+                WHERE comment_id = :comment_id
+            """),
+            {"comment_id": comment_id}
+        ).fetchone()
 
-        # Find the project associated with the comment
-        project = get_project(connection, comment.project_id)
+        if not existing_comment:
+            raise HTTPException(
+                status_code=404,
+                detail="Project comment not found."
+            )
 
-        # Check whether the user still belongs to the project
-        check_project_access(connection, project, user_id)
+        # The user must still belong to the project.
+        check_project_access(
+            connection,
+            existing_comment.project_id,
+            user_id
+        )
 
-        # Only the person who wrote the comment can delete it
-        if comment.user_id != user_id:
+        # Users may delete only comments they wrote themselves.
+        if existing_comment.user_id != user_id:
             raise HTTPException(
                 status_code=403,
                 detail="You can only delete your own comments."
             )
 
-        # Delete the comment
         connection.execute(
             text("""
                 DELETE FROM project_comment
                 WHERE comment_id = :comment_id
+                AND user_id = :user_id
             """),
-            {"comment_id": comment_id}
+            {
+                "comment_id": comment_id,
+                "user_id": user_id
+            }
         )
 
     return {
-        "message": "Comment deleted successfully!",
+        "message": "Project comment deleted successfully!",
         "comment_id": comment_id
     }

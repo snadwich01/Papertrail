@@ -187,3 +187,31 @@ The backend bookmark query now includes `bookmarks.saved_at` and sorts by newest
 Research topics are global/shared in the current database design, not private to one user. Personal notes remain private and are not included in the dashboard summary.
 
 The dashboard is read-only at this stage. It displays data but does not yet provide the full feature pages for editing notes, managing projects, changing assignment statuses or managing topics.
+
+
+## Stage 3 — Academic Paper Discovery
+
+The frontend now includes:
+- `discover-papers.html` — search Crossref for academic publications.
+- `saved-papers.html` — view, filter and remove the current user's bookmarks.
+- `assets/js/feature-page.js` — shared account check, mobile navigation and sign-out for feature pages.
+- `assets/js/discover-papers.js` — searches Crossref and saves a paper before bookmarking it for the current user.
+- `assets/js/saved-papers.js` — loads the current user's bookmarks and removes only that user's bookmark.
+- `assets/css/feature-pages.css` — styling for both new pages.
+- `assets/js/api.js` — supports POST requests with no body and DELETE requests.
+
+The existing backend already provides:
+- `GET /papers/search` — searches Crossref through `services/crossref.py`.
+- `POST /papers/save` — stores the academic paper in the shared `academic_paper` catalogue.
+- `POST /papers/{paper_id}/bookmark` — adds a personal bookmark for the logged-in user.
+- `GET /papers/bookmarks` — lists the logged-in user's bookmarks.
+- `DELETE /papers/{paper_id}/bookmark` — removes only the logged-in user's bookmark.
+
+The only backend change in this stage is that `GET /papers/bookmarks` also returns `publication_type` and `original_link` so the Saved Papers page can display those details and link to the publisher.
+
+No database schema change or new Python package is required.
+
+
+## Stage 7 — Personal Notes and Assignments
+
+Frontend-only update. Existing notes and assignments routers are used unchanged. Personal Notes accepts saved or assigned papers; an assigned paper must be bookmarked before creating a note. The Assignments page shows the current user’s review queue, and owners can assign project papers and refresh team progress. No database changes.

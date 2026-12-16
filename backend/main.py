@@ -16,16 +16,17 @@ from routers.project_comments import router as project_comments_router
 app = FastAPI(title="PaperTrail API")
 
 
-# Allow the local frontend to communicate with this backend from the browser
+# Allow the local frontend (VS Code Live Server) to communicate with FastAPI.
+# If Live Server uses another port, add that exact origin to this list.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://127.0.0.1:5500",
-        "http://localhost:5500"
+        "http://localhost:5500",
     ],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
 
 

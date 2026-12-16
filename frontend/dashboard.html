@@ -42,38 +42,38 @@
         </a>
 
         <p class="pt-sidebar-label pt-sidebar-label-spaced">DISCOVER & ORGANISE</p>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+        <a class="pt-sidebar-link" href="discover-papers.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-          <span>Discover papers</span><small>Soon</small>
-        </div>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+          <span>Discover papers</span>
+        </a>
+        <a class="pt-sidebar-link" href="saved-papers.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg>
-          <span>Saved papers</span><small>Soon</small>
-        </div>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+          <span>Saved papers</span>
+        </a>
+        <a class="pt-sidebar-link" href="personal-notes.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="m8 8 8 0M8 12h8M8 16h5"></path></svg>
-          <span>Personal notes</span><small>Soon</small>
-        </div>
+          <span>Personal notes</span>
+        </a>
 
         <p class="pt-sidebar-label pt-sidebar-label-spaced">COLLABORATE</p>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+                <a class="pt-sidebar-link" href="projects.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"></path></svg>
-          <span>Projects</span><small>Soon</small>
-        </div>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+          <span>Projects</span>
+        </a>
+        <a class="pt-sidebar-link" href="assignments.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M9 3h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="m8 12 2 2 5-5M8 17h8"></path></svg>
-          <span>Assignments</span><small>Soon</small>
-        </div>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+          <span>Assignments</span>
+        </a>
+        <a class="pt-sidebar-link" href="project-comments.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"></path></svg>
-          <span>Project comments</span><small>Soon</small>
-        </div>
+          <span>Project comments</span>
+        </a>
 
         <p class="pt-sidebar-label pt-sidebar-label-spaced">RESEARCH</p>
-        <div class="pt-sidebar-link pt-sidebar-link-upcoming" aria-disabled="true">
+        <a class="pt-sidebar-link" href="research-topics.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"></path><circle cx="8" cy="5" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="19" r="2"></circle></svg>
-          <span>Research topics</span><small>Soon</small>
-        </div>
+          <span>Research topics</span>
+        </a>
       </nav>
 
       <div class="pt-sidebar-bottom">
@@ -185,7 +185,7 @@
             <article class="pt-dashboard-panel pt-assignments-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">WHAT NEEDS YOUR ATTENTION</p><h2>Your review queue</h2></div>
-                <span class="pt-panel-tag">ASSIGNED TO YOU</span>
+                <a class="pt-coming-label pt-view-all-link" href="assignments.html">VIEW ALL ↗</a>
               </div>
               <div class="pt-data-list" id="assignments-list">
                 <div class="pt-loading-state">Loading your assignments…</div>
@@ -196,7 +196,7 @@
             <article class="pt-dashboard-panel pt-recent-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">YOUR READING LIST</p><h2>Recently saved papers</h2></div>
-                <span class="pt-coming-label">YOUR LIBRARY</span>
+                <a class="pt-coming-label pt-view-all-link" href="saved-papers.html">VIEW ALL ↗</a>
               </div>
               <div class="pt-data-list" id="recent-papers-list">
                 <div class="pt-loading-state">Loading your saved papers…</div>
@@ -210,7 +210,7 @@
             <article class="pt-dashboard-panel pt-projects-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">WORKING TOGETHER</p><h2>Your projects</h2></div>
-                <span class="pt-mini-accent">✳</span>
+                <a class="pt-view-all-link" href="projects.html">View all →</a>
               </div>
               <div class="pt-data-list" id="projects-list">
                 <div class="pt-loading-state">Loading your projects…</div>
@@ -221,7 +221,7 @@
             <article class="pt-dashboard-panel pt-topics-panel">
               <div class="pt-panel-heading">
                 <div><p class="pt-panel-eyebrow">AREAS OF INTEREST</p><h2>Research topics</h2></div>
-                <span class="pt-mini-accent terracotta-text">✳</span>
+                <a class="pt-view-all-link" href="research-topics.html">View all →</a>
               </div>
               <div class="pt-data-list" id="topics-list">
                 <div class="pt-loading-state">Loading research topics…</div>

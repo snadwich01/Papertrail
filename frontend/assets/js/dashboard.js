@@ -154,6 +154,13 @@ function renderProjects(projects) {
     const side = document.createElement("div");
     side.className = "pt-row-side";
     side.appendChild(role);
+
+    const openLink = document.createElement("a");
+    openLink.className = "pt-view-all-link";
+    openLink.href = `project-details.html?id=${encodeURIComponent(project.project_id)}`;
+    openLink.textContent = "Open";
+    side.appendChild(openLink);
+
     row.appendChild(side);
     container.appendChild(row);
   });
@@ -180,6 +187,16 @@ function renderResearchTopics(topics) {
       topic.topic_name,
       `${topic.paper_count || 0} ${Number(topic.paper_count) === 1 ? "paper" : "papers"} connected`
     );
+
+    const openLink = document.createElement("a");
+    openLink.className = "pt-view-all-link";
+    openLink.href = `topic-details.html?id=${encodeURIComponent(topic.topic_id)}`;
+    openLink.textContent = "Open";
+    const side = document.createElement("div");
+    side.className = "pt-row-side";
+    side.appendChild(openLink);
+    row.appendChild(side);
+
     container.appendChild(row);
   });
 }

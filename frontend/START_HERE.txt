@@ -1,10 +1,1 @@
-PAPERTRAIL — STAGE 2 DASHBOARD LAYOUT
-
-1. Back up your existing frontend folder (rename it to frontend_backup).
-2. Extract this ZIP into your main PaperTrail project folder.
-3. This ZIP contains only frontend files. Do not replace backend, database, .env or .venv.
-4. Start XAMPP MySQL and FastAPI as usual.
-5. Open frontend/index.html with VS Code Live Server and sign in.
-6. Test the new dashboard. Read README.md for the full beginner guide.
-
-Dashboard statistics and progress are placeholders in this stage. We will connect real data next.
+Stage 7: back up frontend outside the Git repository, extract this ZIP into the PaperTrail root, and keep backend and database unchanged. Start XAMPP MySQL, run uvicorn main:app --reload from backend with your virtual environment active, and open frontend/index.html using Live Server. Test Personal notes and Assignments with owner and member accounts.

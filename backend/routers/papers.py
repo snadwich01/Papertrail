@@ -347,6 +347,8 @@ def get_bookmarks(
                     academic_paper.title,
                     academic_paper.publication_year,
                     academic_paper.doi,
+                    academic_paper.publication_type,
+                    academic_paper.original_link,
                     bookmarks.saved_at
 
                 FROM bookmarks
