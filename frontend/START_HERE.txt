@@ -1,5 +1,10 @@
-1. Rename your current frontend folder to frontend_backup.
+PAPERTRAIL — STAGE 2 DASHBOARD LAYOUT
+
+1. Back up your existing frontend folder (rename it to frontend_backup).
 2. Extract this ZIP into your main PaperTrail project folder.
-3. Read README.md inside the new frontend folder.
-4. Start FastAPI, then open frontend/index.html with VS Code Live Server.
-This package changes only frontend files. Do not replace backend or database folders.
+3. This ZIP contains only frontend files. Do not replace backend, database, .env or .venv.
+4. Start XAMPP MySQL and FastAPI as usual.
+5. Open frontend/index.html with VS Code Live Server and sign in.
+6. Test the new dashboard. Read README.md for the full beginner guide.
+
+Dashboard statistics and progress are placeholders in this stage. We will connect real data next.

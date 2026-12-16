@@ -1,6 +1,6 @@
-# PaperTrail — Stage 1 frontend
+# PaperTrail — Stage 2 dashboard layout
 
-This is the first public-facing website package for PaperTrail. It uses **Tabler Core** as the UI foundation, with custom HTML, CSS and JavaScript for the agreed Sage & Editorial design.
+This package preserves the public homepage, login and registration pages, and updates the authenticated dashboard layout. It uses **Tabler Core** as the UI foundation, with custom HTML, CSS and JavaScript for the agreed Sage & Editorial design.
 
 ## Design decisions
 
@@ -25,7 +25,8 @@ This is the first public-facing website package for PaperTrail. It uses **Tabler
 - `index.html` — public homepage
 - `login.html` — login page connected to `POST /users/login`
 - `register.html` — registration page connected to `POST /users/register`
-- `dashboard.html` — private post-login landing page; verifies the token through `GET /users/me`
+- `dashboard.html` — private research dashboard layout; verifies the token through `GET /users/me`
+- `assets/css/dashboard.css` — dashboard-only layout, sidebar, statistic cards, progress ring and responsive styling
 - `assets/css/papertrail.css` — all PaperTrail colours, layout and responsive styling
 - `assets/js/config.js` — FastAPI server address
 - `assets/js/api.js` — shared API request helper
@@ -121,3 +122,49 @@ Use this only if that account and password still exist in your current database.
 - https://github.com/tabler/tabler
 - https://docs.tabler.io/
 - https://preview.tabler.io/
+
+
+## Stage 2 — Dashboard layout (Part A)
+
+The dashboard now has:
+- A forest-sage sidebar with navigation labels for the planned PaperTrail features.
+- A top navigation bar with the current account and sign-out control.
+- A personalised welcome heading using the signed-in user's name.
+- Four statistic cards, currently showing placeholders rather than invented counts.
+- An empty circular review-progress indicator.
+- Empty-state panels for saved papers, projects and research topics.
+- A mobile sidebar that opens and closes with the menu button.
+
+**This stage is a layout stage.** The statistic cards, progress ring, recent papers, projects and topics are not connected to their data yet. We will connect them to the existing FastAPI endpoints in Stage 2, Part B.
+
+The backend and database are not changed by this package.
+
+## Install the Stage 2 dashboard
+
+1. Keep a backup of your current `frontend` folder.
+2. Extract this ZIP into the main PaperTrail project folder. It contains only the `frontend/` folder.
+3. Allow the new dashboard files to replace the old frontend files when prompted.
+4. Do not replace `backend/`, `database/`, `.env` or `.venv/`.
+5. Start XAMPP MySQL and FastAPI as usual.
+6. Open `frontend/index.html` with Live Server, sign in, and check the dashboard.
+
+## Stage 2 dashboard checks
+
+1. Sign in with an existing PaperTrail account.
+2. Confirm the dashboard greeting shows the account's first name.
+3. Confirm the full name and email appear in the sidebar.
+4. Confirm the sidebar shows Overview as the active page and future sections as Coming Soon.
+5. Confirm the statistics show dashes, not made-up numbers.
+6. Confirm the review-progress ring is empty and explains that real data will be connected next.
+7. Resize the browser to a narrow/mobile width and test the sidebar menu and close controls.
+8. Click Sign out and confirm the public homepage opens.
+9. Try opening `dashboard.html` in a signed-out browser; it should redirect to `login.html`.
+
+## Design direction
+
+- Headings: Lora
+- Body and interface: Geist
+- Palette: Terracotta & Sage
+- UI foundation: Tabler Core
+- Theme: light mode
+- Code: HTML, CSS and vanilla JavaScript
