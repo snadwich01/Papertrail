@@ -1,3 +1,5 @@
+import os
+from fastapi import HTTPException
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import test_connection
@@ -23,7 +25,7 @@ app.add_middleware(
     allow_origins=[
         "http://127.0.0.1:5500",
         "http://localhost:5500",
-    ],
+    ] + [origin.strip().rstrip("/") for origin in os.getenv("FRONTEND_ORIGINS", "").split(",") if origin.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -60,6 +62,4 @@ def test_database():
         }
 
     except Exception:
-        return {
-            "message": "Database connection failed!"
-        }
+        raise HTTPException(status_code=503, detail="Database connection failed!")
