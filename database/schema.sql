@@ -12,6 +12,7 @@ create table user (
     full_name varchar(100) not null,
     email varchar(100) not null unique,
     password_hash varchar(255) not null,
+    profile_picture mediumtext null,
     created_at timestamp default current_timestamp,
     primary key (user_id)
 );

@@ -146,7 +146,7 @@ function createSavedPaperCard(paper) {
   return card;
 }
 
-/* Display the saved papers after applying the user's optional text filter. */
+/* Display the bookmarked papers after applying the user's optional text filter. */
 function renderSavedPapers() {
   const filter = savedPaperFilter.value.trim().toLowerCase();
   const filteredPapers = savedPapers.filter((paper) => {
@@ -172,7 +172,7 @@ function renderSavedPapers() {
 
   if (!filteredPapers.length) {
     showSavedEmptyState(
-      "No saved papers match that filter.",
+      "No bookmarked papers match that filter.",
       "Try another title, DOI or publication year."
     );
     return;
@@ -199,7 +199,7 @@ async function loadSavedPapers() {
     savedPaperStatus.textContent = `${result.total_bookmarks ?? savedPapers.length} papers saved in your personal library.`;
     savedPaperStatus.className = "pt-search-status";
   } catch (error) {
-    showSavedEmptyState("Your saved papers could not load.", error.message);
+    showSavedEmptyState("Your bookmarked papers could not load.", error.message);
     savedPaperStatus.textContent = "Check that FastAPI is running, then refresh this list.";
     savedPaperStatus.className = "pt-search-status error";
   } finally {
@@ -208,7 +208,7 @@ async function loadSavedPapers() {
   }
 }
 
-/* Filter the saved papers already loaded from the database. */
+/* Filter the bookmarked papers already loaded from the database. */
 savedPaperFilter.addEventListener("input", renderSavedPapers);
 
 /* Reload the user's bookmarks when the refresh button is clicked. */

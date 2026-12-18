@@ -24,7 +24,7 @@ async function loadAuthors(reset) {
       const button = authorElement('button','View publications','pt-save-paper-button'); button.type='button'; button.onclick=()=>showHistory(author.author_name,author.author_id); card.append(button); authorList.append(card);
     }
     authorOffset += data.authors.length; authorMore.hidden = data.authors.length < 50;
-    authorStatus.textContent = authorOffset ? `${authorOffset} authors from your saved papers shown` : 'No matching authors in your saved papers. You can still search Crossref by name.';
+    authorStatus.textContent = authorOffset ? `${authorOffset} authors from your bookmarked papers shown` : 'No matching authors in your bookmarked papers. You can still search Crossref by name.';
   } catch(e) { if(run === authorRun) authorStatus.textContent=e.message; } finally { if(run === authorRun) authorMore.disabled=false; }
 }
 function renderPaper(paper, source) {
@@ -36,14 +36,14 @@ function renderPaper(paper, source) {
   card.append(authorElement('h3',paper.title,'pt-paper-result-title'),authorElement('p',[source,paper.publication_year,paper.publication_type,paper.doi].filter(Boolean).join(' · ')));
   if(paper.authors?.length) card.append(authorElement('p',paper.authors.join(', ')));
   try { const url=new URL(paper.original_link); if(['http:','https:'].includes(url.protocol)){const link=authorElement('a','Read publication ↗');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';card.append(link);} } catch {}
-  const button=authorElement('button','Add to my library','pt-save-paper-button');button.type='button';
+  const button=authorElement('button','Bookmark paper','pt-save-paper-button');button.type='button';
   const status=authorElement('p','','pt-search-status'); status.setAttribute('role','status');
   button.onclick=async()=>{button.disabled=true;button.textContent='Saving…';try{
     const saved = paper.paper_id ? paper : await PaperTrailAPI.post('/papers/save',{title:paper.title,authors:paper.authors || [],publication_year:paper.publication_year || null,doi:paper.doi || null,publication_type:paper.publication_type || null,original_link:paper.original_link || null});
     if(!saved.paper_id) throw new Error('No paper ID returned.');
     const bookmark=await PaperTrailAPI.post(`/papers/${saved.paper_id}/bookmark`);
-    button.textContent='Added to my library'; status.textContent=bookmark.already_bookmarked?'This paper is already in your library.':'Paper saved successfully.';
-  }catch(e){button.disabled=false;button.textContent='Add to my library';status.textContent=e.message;}};
+    button.textContent='Bookmarked'; status.textContent=bookmark.already_bookmarked?'This paper is already in your library.':'Paper saved successfully.';
+  }catch(e){button.disabled=false;button.textContent='Bookmark paper';status.textContent=e.message;}};
   card.append(button,status);list.append(card);
 }
 async function loadExternal(run) {

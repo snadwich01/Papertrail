@@ -34,6 +34,7 @@ async function loadFeaturePageAccount() {
     setFeaturePageText("topbar-name", fullName);
     setFeaturePageText("sidebar-avatar", initials || "P");
     setFeaturePageText("topbar-avatar", initials || "P");
+    PaperTrailProfile.init(user);
     setFeaturePageText("account-email", user.email);
     return user;
   } catch (error) {

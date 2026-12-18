@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
   <link rel="stylesheet" href="assets/css/papertrail.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/profile-picture.css">
   <link rel="stylesheet" href="assets/css/feature-pages.css">
 </head>
 <body class="pt-dashboard-app">
@@ -43,7 +44,7 @@
         </a>
         <a class="pt-sidebar-link" href="saved-papers.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg>
-          <span>Saved papers</span>
+          <span>Bookmarks</span>
           
         </a>
         <a class="pt-sidebar-link active" href="personal-notes.html" aria-current="page">
@@ -110,7 +111,7 @@
           <div><p class="pt-dashboard-eyebrow">YOUR PRIVATE WORKSPACE</p><h1>Personal notes.</h1><p class="pt-dashboard-intro-text">Keep your observations and ideas beside the papers you read. Only you can see them.</p></div>
         </section>
         <section class="pt-feature-panel">
-          <div class="pt-feature-panel-heading"><div><p class="pt-panel-eyebrow">YOUR READING LIST</p><h2>Choose a paper</h2></div><a class="pt-secondary-button" href="saved-papers.html">Saved papers →</a></div>
+          <div class="pt-feature-panel-heading"><div><p class="pt-panel-eyebrow">YOUR READING LIST</p><h2>Choose a paper</h2></div><a class="pt-secondary-button" href="saved-papers.html">Bookmarks →</a></div>
           <label class="pt-project-field pt-stage7-field" for="note-paper">Saved or assigned paper</label>
           <select id="note-paper" class="form-select" disabled><option value="">Loading papers…</option></select>
           <p id="note-picker-status" class="pt-search-status" role="status"></p>
@@ -137,6 +138,7 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/profile-picture.js"></script>
   <script src="assets/js/feature-page.js"></script>
   <script src="assets/js/personal-notes.js"></script>
 </body>

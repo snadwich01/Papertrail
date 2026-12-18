@@ -105,7 +105,7 @@ function createSearchResultCard(paper) {
     actions.appendChild(publicationLink);
   }
 
-  const saveButton = createPaperText("button", "pt-save-paper-button", "＋ Add to my library");
+  const saveButton = createPaperText("button", "pt-save-paper-button", "＋ Bookmark paper");
   saveButton.type = "button";
 
   /* Save the paper record first, then create this user's personal bookmark. */
@@ -129,13 +129,13 @@ function createSearchResultCard(paper) {
 
       await PaperTrailAPI.post(`/papers/${savedPaper.paper_id}/bookmark`);
 
-      saveButton.textContent = "✓ Added to my library";
+      saveButton.textContent = "✓ Bookmarked";
       saveButton.classList.add("saved");
       saveButton.disabled = true;
-      setPaperSearchStatus("Paper added to your personal reading list. You can find it under Saved papers.", "success");
+      setPaperSearchStatus("Paper added to your personal reading list. You can find it under Bookmarks.", "success");
     } catch (error) {
       saveButton.disabled = false;
-      saveButton.textContent = "＋ Add to my library";
+      saveButton.textContent = "＋ Bookmark paper";
       setPaperSearchStatus(error.message, "error");
     }
   });

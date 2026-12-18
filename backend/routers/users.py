@@ -1,3 +1,7 @@
+import base64
+import binascii
+from io import BytesIO
+from PIL import Image, ImageOps, UnidentifiedImageError
 import os
 import jwt
 
@@ -214,7 +218,7 @@ def get_my_account(
         # Find the user using the ID from their JWT token
         result = connection.execute(
             text("""
-                SELECT user_id, full_name, email
+                SELECT user_id, full_name, email, profile_picture
                 FROM `user`
                 WHERE user_id = :user_id
             """),
@@ -234,5 +238,40 @@ def get_my_account(
     return {
         "user_id": existing_user[0],
         "full_name": existing_user[1],
-        "email": existing_user[2]
+        "email": existing_user[2],
+        "profile_picture": existing_user[3]
     }
+
+
+# Accept only bounded image data and store a freshly encoded JPEG.
+class ProfilePictureUpdate(BaseModel):
+    image: str = Field(..., max_length=2800000)
+
+
+@router.put("/me/profile-picture")
+def update_profile_picture(body: ProfilePictureUpdate, user_id: int = Depends(get_current_user)):
+    try:
+        raw = base64.b64decode(body.image, validate=True)
+        if len(raw) > 2 * 1024 * 1024:
+            raise ValueError("Image too large")
+        with Image.open(BytesIO(raw)) as source:
+            if source.format not in ("JPEG", "PNG", "WEBP") or source.width * source.height > 16000000:
+                raise ValueError("Unsupported image")
+            image = ImageOps.fit(ImageOps.exif_transpose(source).convert("RGB"), (256, 256))
+            output = BytesIO()
+            image.save(output, format="JPEG", quality=85)
+        picture = "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+    except (ValueError, OSError, binascii.Error, Image.DecompressionBombError, UnidentifiedImageError):
+        raise HTTPException(status_code=400, detail="Choose a valid JPG, PNG or WebP image under 2 MB.")
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE `user` SET profile_picture = :picture WHERE user_id = :user_id"),
+                           {"picture": picture, "user_id": user_id})
+    return {"profile_picture": picture}
+
+
+@router.delete("/me/profile-picture")
+def remove_profile_picture(user_id: int = Depends(get_current_user)):
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE `user` SET profile_picture = NULL WHERE user_id = :user_id"),
+                           {"user_id": user_id})
+    return {"profile_picture": None}

@@ -314,7 +314,7 @@ async function loadDashboardData() {
     renderSavedPapers(papers);
   } else {
     setDashboardText("stat-saved-papers", "—");
-    showDashboardMessage("recent-papers-list", "Saved papers could not load.", savedResult.reason.message, true);
+    showDashboardMessage("recent-papers-list", "Bookmarks could not load.", savedResult.reason.message, true);
   }
 
   if (projectsResult.status === "fulfilled") {
@@ -372,6 +372,7 @@ async function loadDashboardAccount() {
     setDashboardText("account-email", user.email);
     setDashboardText("sidebar-avatar", initials || "P");
     setDashboardText("topbar-avatar", initials || "P");
+    PaperTrailProfile.init(user);
 
     await loadDashboardData();
   } catch (error) {

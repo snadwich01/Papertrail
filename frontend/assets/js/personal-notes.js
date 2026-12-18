@@ -140,7 +140,7 @@ async function startPersonalNotes() {
   const requested = new URLSearchParams(location.search).get("paper_id");
   if (requested && notePapers.some(paper => String(paper.paper_id) === requested)) notePaper.value = requested;
   else if (notePapers.length === 1) notePaper.value = String(notePapers[0].paper_id);
-  noteMessage(notePickerStatus, results[1].status === "rejected" ? "Assignments could not load. Saved papers are still available." : notePapers.length ? "Select a paper to view or write your private note." : "No saved or assigned papers yet. Visit Discover papers to bookmark one.", results[1].status === "rejected");
+  noteMessage(notePickerStatus, results[1].status === "rejected" ? "Assignments could not load. Bookmarks are still available." : notePapers.length ? "Select a paper to view or write your private note." : "No saved or assigned papers yet. Visit Discover papers to bookmark one.", results[1].status === "rejected");
   await loadPrivateNote();
 }
 startPersonalNotes();

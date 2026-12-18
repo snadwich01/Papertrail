@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#455B4B">
-  <title>Saved papers | PaperTrail</title>
+  <title>Bookmarks | PaperTrail</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
   <link rel="stylesheet" href="assets/css/papertrail.css">
   <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/profile-picture.css">
   <link rel="stylesheet" href="assets/css/feature-pages.css">
 </head>
 <body class="pt-dashboard-app">
@@ -43,7 +44,7 @@
         </a>
         <a class="pt-sidebar-link active" href="saved-papers.html" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg>
-          <span>Saved papers</span>
+          <span>Bookmarks</span>
           <span class="pt-sidebar-active-mark"></span>
         </a>
         <a class="pt-sidebar-link" href="personal-notes.html">
@@ -90,7 +91,7 @@
           <button class="pt-menu-button" id="pt-menu-button" type="button" aria-label="Open navigation" aria-controls="pt-sidebar" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
           </button>
-          <div class="pt-breadcrumb"><a href="dashboard.html">Workspace</a><span class="pt-breadcrumb-divider">/</span><strong>Saved papers</strong></div>
+          <div class="pt-breadcrumb"><a href="dashboard.html">Workspace</a><span class="pt-breadcrumb-divider">/</span><strong>Bookmarks</strong></div>
         </div>
         <div class="pt-topbar-right">
           <span class="pt-topbar-date" id="current-date">Your research workspace</span>
@@ -110,7 +111,7 @@
         <section class="pt-dashboard-intro pt-feature-intro">
           <div>
             <p class="pt-dashboard-eyebrow">YOUR PERSONAL LIBRARY</p>
-            <h1>Your saved papers.</h1>
+            <h1>Your bookmarks.</h1>
             <p class="pt-dashboard-intro-text">All the academic papers you've bookmarked in PaperTrail, gathered in one place.</p>
           </div>
           <div class="pt-intro-side-note">
@@ -123,12 +124,12 @@
         <section class="pt-feature-panel pt-saved-toolbar">
           <div>
             <p class="pt-panel-eyebrow">YOUR READING LIST</p>
-            <h2><span id="saved-paper-count">0</span> saved papers</h2>
+            <h2><span id="saved-paper-count">0</span> bookmarked papers</h2>
           </div>
           <div class="pt-saved-toolbar-actions">
             <label class="pt-saved-filter-wrap" for="saved-paper-filter">
               <span aria-hidden="true">⌕</span>
-              <input id="saved-paper-filter" type="search" placeholder="Filter your saved papers…">
+              <input id="saved-paper-filter" type="search" placeholder="Filter your bookmarked papers…">
             </label>
             <button class="pt-secondary-button" id="refresh-saved-papers" type="button">Refresh list</button>
           </div>
@@ -161,6 +162,7 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/profile-picture.js"></script>
   <script src="assets/js/feature-page.js"></script>
   <script src="assets/js/saved-papers.js"></script>
 </body>
