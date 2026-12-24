@@ -99,10 +99,8 @@ function renderMember(member) {
   const row = document.createElement("article");
   row.className = "pt-project-member-row";
 
-  const avatarText = (member.full_name || "U")
-    .trim().split(/\s+/).slice(0, 2).map(part => part[0].toUpperCase()).join("");
-
-  const avatar = detailText("span", "pt-project-member-avatar", avatarText || "U");
+  const avatar = detailText("span", "pt-project-member-avatar", "");
+  PaperTrailProfile.paintUser(avatar, member);
   const info = document.createElement("div");
   info.className = "pt-project-member-info";
   info.append(
@@ -168,6 +166,7 @@ async function removeProjectMember(memberUserId, button) {
     const result = await PaperTrailAPI.delete(`/projects/${projectId}/members/${memberUserId}`);
     setDetailStatus(memberStatus, `Member removed. ${result.deleted_assignments || 0} assignment(s) linked to this member were also removed.`, "success");
     await loadMembers();
+    await loadProjectProgress();
   } catch (error) {
     setDetailStatus(memberStatus, error.message, "error");
     button.disabled = false;
@@ -190,6 +189,7 @@ addMemberForm.addEventListener("submit", async event => {
     memberEmailInput.value = "";
     setDetailStatus(memberStatus, `${result.full_name} was added to the project.`, "success");
     await loadMembers();
+    await loadProjectProgress();
   } catch (error) {
     setDetailStatus(memberStatus, error.message, "error");
   } finally {
@@ -291,6 +291,7 @@ async function removeProjectPaper(paperId, button) {
     const result = await PaperTrailAPI.delete(`/projects/${projectId}/papers/${paperId}`);
     setDetailStatus(paperStatus, `Paper removed from this project. ${result.deleted_assignments || 0} related assignment(s) were also removed.`, "success");
     await loadPapers();
+    await loadProjectProgress();
   } catch (error) {
     setDetailStatus(paperStatus, error.message, "error");
     button.disabled = false;
@@ -322,6 +323,7 @@ function renderLocalPaperResult(paper) {
       await PaperTrailAPI.post(`/projects/${projectId}/papers`, { paper_id: Number(paper.paper_id) });
       setDetailStatus(paperSearchStatus, `“${paper.title}” was added to this project.`, "success");
       await loadPapers();
+      await loadProjectProgress();
       add.textContent = "Added";
     } catch (error) {
       setDetailStatus(paperSearchStatus, error.message, "error");
@@ -375,7 +377,7 @@ paperSearchForm.addEventListener("submit", async event => {
 async function startProjectDetails() {
   try {
     await loadProjectDetails();
-    await Promise.all([loadMembers(), loadPapers()]);
+    await Promise.all([loadMembers(), loadPapers(), loadProjectProgress()]);
   } catch (error) {
     detailTitle.textContent = "Project unavailable";
     detailDescription.textContent = error.message;

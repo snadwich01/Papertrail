@@ -742,3 +742,19 @@
 .pt-stage7 .pt-stage7-progress { display: flex; align-items: center; gap: 24px; margin: 18px 0; color: var(--pt-forest); font-size: 14px; }
 .pt-stage7 .pt-stage7-ring { width: 112px; height: 112px; flex: 0 0 112px; border-radius: 50%; display: grid; place-items: center; background: var(--pt-beige); }
 .pt-stage7 .pt-stage7-ring strong { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--pt-paper); font: 600 25px var(--pt-serif); }
+
+/* Advanced search controls use the existing sage and cream palette. */
+.pt-advanced-filters { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 12px; align-items: end; }
+.pt-advanced-filters label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:#455b4b; }
+.pt-advanced-filters input,.pt-advanced-filters select { min-width:0; width:100%; padding:9px; border:1px solid #e4dbcf; border-radius:6px; background:#fffefa; color:#455b4b; font:inherit; }
+
+/* Citation generator and project progress dashboard. */
+.pt-citation-dialog { width:min(600px,92vw); border:1px solid #8b9b83; border-radius:16px; padding:24px; background:#f8f3ea; color:#455b4b; }
+.pt-citation-dialog::backdrop { background:rgba(0,0,0,.45); }
+.pt-citation-dialog textarea { margin-top:12px; }
+.pt-progress-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+.pt-progress-stats > div { border:1px solid #8b9b83; border-radius:12px; padding:14px; }
+.pt-progress-stats strong { display:block; font-size:1.7rem; }
+#research-progress progress { width:100%; accent-color:#455b4b; height:14px; }
+.pt-progress-member { padding:12px 0; border-bottom:1px solid #8b9b83; }
+.pt-progress-member p { margin:4px 0; }

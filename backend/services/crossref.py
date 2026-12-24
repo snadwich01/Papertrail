@@ -6,15 +6,29 @@ CROSSREF_API_URL = "https://api.crossref.org/works"
 
 
 # Function to search for academic papers
-def search_crossref(search_query, limit=10):
+def search_crossref(search_query, limit=10, author=None, year_from=None, year_to=None, publication_type=None, offset=0):
 
     # These are the parameters we send to Crossref
     # query = what we want to search for
     # rows = maximum number of results
     params = {
-        "query": search_query,
-        "rows": limit
+        "rows": limit,
+        "offset": offset
     }
+
+    if search_query:
+        params["query"] = search_query
+    filters = []
+    if author:
+        params["query.author"] = author
+    if year_from:
+        filters.append(f"from-pub-date:{year_from:04d}-01-01")
+    if year_to:
+        filters.append(f"until-pub-date:{year_to:04d}-12-31")
+    if publication_type:
+        filters.append(f"type:{publication_type}")
+    if filters:
+        params["filter"] = ",".join(filters)
 
     # Send a request to Crossref
     response = requests.get(

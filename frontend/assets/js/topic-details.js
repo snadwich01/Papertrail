@@ -1,4 +1,4 @@
-/* View one shared research topic and manage its connected academic papers. */
+/* View one private research topic and manage its connected academic papers. */
 const topicParams = new URLSearchParams(window.location.search);
 const topicId = Number(topicParams.get("id"));
 
@@ -232,7 +232,7 @@ async function startTopicDetails() {
     setTopicDetailStatus(topicDetailStatus, error.message, "error");
     topicPaperList.replaceChildren(topicDetailEmpty(
       "This topic could not be loaded.",
-      "Return to the shared topic catalogue and open the topic again."
+      "Return to your topic library and open the topic again."
     ));
   }
 }

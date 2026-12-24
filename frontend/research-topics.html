@@ -42,6 +42,7 @@
           <span>Discover papers</span>
           
         </a>
+        <a class="pt-sidebar-link" href="authors.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle><path d="M4 21v-2a8 8 0 0 1 16 0v2"></path></svg><span>Author history</span></a>
         <a class="pt-sidebar-link" href="saved-papers.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg>
           <span>Bookmarks</span>
@@ -111,7 +112,7 @@
           <div>
             <p class="pt-dashboard-eyebrow">DISCOVER & ORGANISE</p>
             <h1>Explore research areas.</h1>
-            <p class="pt-dashboard-intro-text">Build a shared catalogue of research topics and connect academic papers to the ideas they explore.</p>
+            <p class="pt-dashboard-intro-text">Build your own private research collections and connect academic papers to the ideas they explore.</p>
           </div>
           <div class="pt-intro-side-note">
             <span class="pt-intro-sparkle">✳</span>
@@ -123,7 +124,7 @@
           <article class="pt-project-summary-card">
             <span class="pt-project-summary-label">ALL TOPICS</span>
             <strong id="topic-total-count">—</strong>
-            <span>In the shared catalogue</span>
+            <span>In your personal library</span>
           </article>
           <article class="pt-project-summary-card">
             <span class="pt-project-summary-label">TOPICS WITH PAPERS</span>
@@ -140,10 +141,10 @@
         <section class="pt-feature-panel pt-project-create-panel">
           <div class="pt-feature-panel-heading">
             <div>
-              <p class="pt-panel-eyebrow">GROW THE SHARED CATALOGUE</p>
+              <p class="pt-panel-eyebrow">GROW YOUR PERSONAL LIBRARY</p>
               <h2>Create a research topic</h2>
             </div>
-            <span class="pt-crossref-label">SHARED LIBRARY</span>
+            <span class="pt-crossref-label">PRIVATE LIBRARY</span>
           </div>
           <form id="topic-create-form" class="pt-topic-create-form">
             <label class="pt-project-field">
@@ -151,7 +152,7 @@
               <input id="topic-name" name="topic_name" type="text" minlength="2" maxlength="100" placeholder="e.g. Natural Language Processing" required>
             </label>
             <div class="pt-project-form-footer">
-              <span>Topics are shared: everyone using PaperTrail can see and use the topics you create.</span>
+              <span>Only you can see and manage the topics you create.</span>
               <button class="pt-button pt-search-button" id="topic-create-button" type="submit">Create topic</button>
             </div>
           </form>
@@ -161,24 +162,24 @@
         <section class="pt-feature-results-section pt-project-list-section">
           <div class="pt-feature-results-heading">
             <div>
-              <p class="pt-panel-eyebrow">THE PAPERTRAIL TOPIC LIBRARY</p>
+              <p class="pt-panel-eyebrow">YOUR PERSONAL TOPIC LIBRARY</p>
               <h2>Research topics</h2>
             </div>
             <span class="pt-results-count" id="topic-list-count">Loading…</span>
           </div>
-          <p class="pt-search-status" id="topic-list-status" role="status" aria-live="polite">Loading the shared topic catalogue…</p>
+          <p class="pt-search-status" id="topic-list-status" role="status" aria-live="polite">Loading your research topics…</p>
           <div class="pt-topic-card-grid" id="topic-list">
             <div class="pt-feature-empty-state">
               <span class="pt-feature-empty-icon">#</span>
               <h3>Loading research topics…</h3>
-              <p>Your shared catalogue will appear here.</p>
+              <p>Your private topics will appear here.</p>
             </div>
           </div>
         </section>
 
         <section class="pt-crossref-note">
           <span class="pt-info-mark">i</span>
-          <p>Research topics are shared across PaperTrail. Creating a topic makes it available to everyone. Adding or removing a paper changes only the connection between that paper and the selected topic; it does not delete the paper.</p>
+          <p>Research topics are private to your account. The academic paper catalogue remains shared. Adding or removing a paper changes only your topic collection; it does not delete the paper.</p>
         </section>
         <footer class="pt-dashboard-footer">
           <span>PaperTrail <i>·</i> Research, thoughtfully organised.</span>

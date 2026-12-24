@@ -50,8 +50,12 @@ create table author (
 
 create table research_topic (
     topic_id int not null,
-    topic_name varchar(100) not null unique,
-    primary key (topic_id)
+    topic_name varchar(100) not null,
+    owner_user_id int not null,
+    primary key (topic_id),
+    constraint uq_research_topic_owner_name unique (owner_user_id, topic_name),
+    constraint fk_research_topic_owner foreign key (owner_user_id)
+        references user(user_id) on delete cascade
 );
 
 

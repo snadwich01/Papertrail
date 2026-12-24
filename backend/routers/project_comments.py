@@ -111,6 +111,7 @@ def get_project_comments(
                     project_comment.comment_id,
                     project_comment.user_id,
                     `user`.full_name,
+                    `user`.profile_picture,
                     project_comment.project_id,
                     project_comment.paper_id,
                     project_comment.comment_content,

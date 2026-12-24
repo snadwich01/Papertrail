@@ -2,19 +2,30 @@
 const PaperTrailProfile = (() => {
   let account, dialog, preview, fileInput, status, save, remove, pending;
   const valid = value => typeof value === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value);
-  function paint(element, picture) {
+  function paint(element, picture, fullName = account?.full_name) {
     if (!element) return;
     element.replaceChildren();
     if (valid(picture)) {
       const image = document.createElement('img');
-      image.src = picture; image.alt = ''; element.append(image);
+      image.src = picture; image.alt = '';
+      image.addEventListener('error', () => paint(element, null, fullName), {once: true});
+      element.append(image);
     } else {
-      element.textContent = (account.full_name || 'P').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('').toUpperCase() || 'P';
+      element.textContent = (fullName || 'P').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('').toUpperCase() || 'P';
     }
+  }
+  // Use the same renderer for member cards and comment authors.
+  function paintUser(element, user) {
+    element.dataset.avatarUserId = String(user.user_id);
+    const current = account && String(account.user_id) === String(user.user_id) ? account : user;
+    paint(element, current.profile_picture, current.full_name);
   }
   function refresh() {
     paint(document.getElementById('sidebar-avatar'), account.profile_picture);
     paint(document.getElementById('topbar-avatar'), account.profile_picture);
+    document.querySelectorAll('[data-avatar-user-id]').forEach(element => {
+      if (element.dataset.avatarUserId === String(account.user_id)) paint(element, account.profile_picture, account.full_name);
+    });
   }
   function open() {
     pending = null; fileInput.value = ''; status.textContent = ''; save.disabled = true;
@@ -66,5 +77,5 @@ const PaperTrailProfile = (() => {
     save.onclick = () => update(false); remove.onclick = () => update(true);
     dialog.addEventListener('close', () => { selection++; avatar.focus(); });
   }
-  return {init};
+  return {init, paintUser};
 })();

@@ -166,7 +166,7 @@ function renderProjects(projects) {
   });
 }
 
-/* Display research topics from the shared PaperTrail topic catalogue. */
+/* Display research topics owned by the signed-in user. */
 function renderResearchTopics(topics) {
   const container = dashboardElement("topics-list");
   container.replaceChildren();

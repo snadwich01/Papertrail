@@ -74,7 +74,7 @@ function createSearchResultCard(paper) {
   details.appendChild(createPaperText(
     "p",
     "pt-paper-result-authors",
-    authorText || "Author information was not supplied by Crossref."
+    authorText || "Author information is unavailable."
   ));
 
   const meta = document.createElement("div");
@@ -114,7 +114,7 @@ function createSearchResultCard(paper) {
     saveButton.textContent = "Saving…";
 
     try {
-      const savedPaper = await PaperTrailAPI.post("/papers/save", {
+      const savedPaper = paper.paper_id ? {paper_id: paper.paper_id} : await PaperTrailAPI.post("/papers/save", {
         title: paper.title || "Untitled publication",
         authors: authors,
         publication_year: paper.publication_year || null,
@@ -127,12 +127,14 @@ function createSearchResultCard(paper) {
         throw new Error("PaperTrail did not return a paper ID. Please try again.");
       }
 
-      await PaperTrailAPI.post(`/papers/${savedPaper.paper_id}/bookmark`);
+      const bookmark = await PaperTrailAPI.post(`/papers/${savedPaper.paper_id}/bookmark`);
 
       saveButton.textContent = "✓ Bookmarked";
       saveButton.classList.add("saved");
       saveButton.disabled = true;
-      setPaperSearchStatus("Paper added to your personal reading list. You can find it under Bookmarks.", "success");
+      const message = bookmark.already_bookmarked ? "This paper is already in your library." : "Paper saved successfully.";
+      card.appendChild(createPaperText("p", "pt-search-status success", message));
+      setPaperSearchStatus(message, "success");
     } catch (error) {
       saveButton.disabled = false;
       saveButton.textContent = "＋ Bookmark paper";
@@ -173,8 +175,9 @@ function renderPaperSearchResults(papers) {
 async function searchAcademicPapers(query) {
   const cleanQuery = query.trim();
 
-  if (cleanQuery.length < 2) {
-    setPaperSearchStatus("Please enter at least two characters.", "error");
+  const local = document.getElementById("filter-source").value === "local";
+  if (!local && cleanQuery.length < 2 && !["filter-author", "filter-from", "filter-to", "filter-type"].some(id => document.getElementById(id).value.trim())) {
+    setPaperSearchStatus("Please enter at least two characters or choose a filter.", "error");
     paperSearchInput.focus();
     return;
   }
@@ -183,19 +186,19 @@ async function searchAcademicPapers(query) {
   paperSearchButton.classList.add("loading");
   paperSearchButton.querySelector(".pt-button-label").textContent = "Searching…";
   paperResultsCount.textContent = "Searching";
-  setPaperSearchStatus("Searching Crossref for academic publications…");
+  setPaperSearchStatus(local ? "Searching the PaperTrail catalogue…" : "Searching Crossref…");
   paperSearchResults.replaceChildren();
 
   try {
     const limit = Number(paperSearchLimit.value);
-    const result = await PaperTrailAPI.get(
-      `/papers/search?q=${encodeURIComponent(cleanQuery)}&limit=${limit}`
-    );
-
+    const params = new URLSearchParams({q: cleanQuery, limit});
+    for (const [key,id] of Object.entries({author:"filter-author",year_from:"filter-from",year_to:"filter-to",publication_type:"filter-type",topic_id:"filter-topic"})) {
+      const value = document.getElementById(id).value.trim();
+      if (value && (key !== "topic_id" || local)) params.set(key,value);
+    }
+    const result = await PaperTrailAPI.get(`/papers/${local ? "local-search" : "search"}?${params}`);
     renderPaperSearchResults(result.papers || []);
-    setPaperSearchStatus(
-      `Crossref returned ${result.total_results || 0} results for “${cleanQuery}”.`
-    );
+    setPaperSearchStatus(`${local ? "PaperTrail" : "Crossref"} returned ${result.total_results || 0} matching results.`);
   } catch (error) {
     paperResultsCount.textContent = "Search failed";
     setPaperSearchStatus(error.message, "error");
@@ -227,4 +230,19 @@ document.querySelectorAll("[data-search-term]").forEach((button) => {
     paperSearchInput.value = button.dataset.searchTerm;
     searchAcademicPapers(paperSearchInput.value);
   });
+});
+
+// Topic associations belong to the local catalogue, not Crossref.
+const filterSource = document.getElementById("filter-source");
+const filterTopic = document.getElementById("filter-topic");
+filterSource.addEventListener("change", () => { filterTopic.disabled = filterSource.value !== "local"; });
+document.getElementById("clear-filters").addEventListener("click", () => {
+  for (const id of ["filter-author","filter-from","filter-to","filter-type","filter-topic"]) document.getElementById(id).value = "";
+});
+featureAccountReady.then(async user => {
+  if (!user) return;
+  try {
+    const data = await PaperTrailAPI.get("/research-topics/");
+    for (const topic of data.topics || []) filterTopic.add(new Option(topic.topic_name, topic.topic_id));
+  } catch (error) { setPaperSearchStatus("Could not load research topics: " + error.message, "error"); }
 });

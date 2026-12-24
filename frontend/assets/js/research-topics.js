@@ -1,4 +1,4 @@
-/* Load the shared research-topic catalogue and allow signed-in users to add topics. */
+/* Load the personal research-topic library and allow signed-in users to add topics. */
 const topicCreateForm = document.getElementById("topic-create-form");
 const topicNameInput = document.getElementById("topic-name");
 const topicCreateButton = document.getElementById("topic-create-button");
@@ -62,7 +62,7 @@ function renderTopicCard(topic) {
 }
 
 async function loadResearchTopics() {
-  setTopicStatus(topicListStatus, "Loading the shared topic catalogue…");
+  setTopicStatus(topicListStatus, "Loading your research topics…");
 
   try {
     const result = await PaperTrailAPI.get("/research-topics/");
@@ -79,15 +79,15 @@ async function loadResearchTopics() {
 
     if (!topics.length) {
       topicList.appendChild(topicEmptyState(
-        "The shared catalogue is ready for its first topic.",
-        "Create a research topic above. Everyone in PaperTrail will be able to use it."
+        "Your personal library is ready for its first topic.",
+        "Create a research topic above. Only you will be able to see and manage it."
       ));
       setTopicStatus(topicListStatus, "No research topics have been created yet.");
       return;
     }
 
     topics.forEach(topic => topicList.appendChild(renderTopicCard(topic)));
-    setTopicStatus(topicListStatus, "Shared research topics loaded.", "success");
+    setTopicStatus(topicListStatus, "Your research topics loaded.", "success");
   } catch (error) {
     topicListCount.textContent = "Unavailable";
     topicList.replaceChildren(topicEmptyState("Research topics could not load.", error.message));
@@ -111,7 +111,7 @@ topicCreateForm.addEventListener("submit", async event => {
   try {
     const created = await PaperTrailAPI.post("/research-topics/", { topic_name: topicName });
     topicCreateForm.reset();
-    setTopicStatus(topicCreateStatus, `“${created.topic_name}” was added to the shared catalogue.`, "success");
+    setTopicStatus(topicCreateStatus, `“${created.topic_name}” was added to your personal library.`, "success");
     await loadResearchTopics();
   } catch (error) {
     setTopicStatus(topicCreateStatus, error.message, "error");

@@ -162,14 +162,9 @@ function createProjectCommentCard(comment) {
   const authorBlock = document.createElement("div");
   authorBlock.className = "pt-project-comment-author";
 
-  const initials = (comment.full_name || "U")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part[0].toUpperCase())
-    .join("");
-
-  authorBlock.appendChild(createCommentElement("span", "pt-project-comment-avatar", initials || "U"));
+  const avatar = createCommentElement("span", "pt-project-comment-avatar", "");
+  PaperTrailProfile.paintUser(avatar, comment);
+  authorBlock.appendChild(avatar);
 
   const authorDetails = document.createElement("div");
   authorDetails.appendChild(createCommentElement("strong", "", comment.full_name || "PaperTrail member"));

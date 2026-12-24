@@ -349,6 +349,7 @@ def get_project_members(
                 SELECT
                     `user`.user_id,
                     `user`.full_name,
+                    `user`.profile_picture,
                     project_membership.role,
                     project_membership.joined_at
 

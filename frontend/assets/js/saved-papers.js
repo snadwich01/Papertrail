@@ -118,6 +118,7 @@ function createSavedPaperCard(paper) {
   noteLink.href = `personal-notes.html?paper_id=${encodeURIComponent(paper.paper_id)}`;
   noteLink.textContent = "Open personal note →";
   actions.appendChild(noteLink);
+  actions.appendChild(citationButton(paper));
 
   const removeButton = createSavedText("button", "pt-remove-bookmark-button", "Remove bookmark");
   removeButton.type = "button";
