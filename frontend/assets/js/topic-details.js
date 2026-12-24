@@ -197,7 +197,7 @@ topicSearchForm.addEventListener("submit", async event => {
   topicSearchButton.disabled = true;
   topicSearchButton.textContent = "Searching…";
   topicSearchResults.replaceChildren();
-  setTopicDetailStatus(topicSearchStatus, "Searching papers already stored in PaperTrail…");
+  setTopicDetailStatus(topicSearchStatus, "Searching the PaperTrail library by keyword, title, DOI and author…");
 
   try {
     const result = await PaperTrailAPI.get(`/papers/local-search?q=${encodeURIComponent(query)}&limit=20`);
@@ -207,7 +207,7 @@ topicSearchForm.addEventListener("submit", async event => {
     if (!matches.length) {
       topicSearchResults.appendChild(topicDetailEmpty(
         "No new matching papers found.",
-        "Try a different title, DOI or author. Papers already connected to this topic are not shown."
+        "Try fewer or different keywords, a DOI or an author name. Matching is case-insensitive, and papers already connected to this topic are not shown."
       ));
       setTopicDetailStatus(topicSearchStatus, "No additional matching papers were found.");
     } else {

@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 from typing import List, Optional
 import requests
+import re
 from fastapi import Depends
 from services.auth import get_current_user, security
 from fastapi.security import HTTPAuthorizationCredentials
@@ -227,35 +228,145 @@ def search_local_papers(
     topic_id: Optional[int] = None,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
 ):
+    """
+    Search papers already stored in the PaperTrail catalogue.
+
+    Keyword behaviour:
+    - Case-insensitive across database collations.
+    - Every supplied word must match somewhere in the title, DOI, or author list.
+    - Words may appear in any order and do not need to be adjacent.
+    - The complete query is also checked, which helps with DOI and phrase searches.
+    """
     if year_from and year_to and year_from > year_to:
         raise HTTPException(400, "Start year must not exceed end year.")
+
     user_id = get_current_user(credentials) if topic_id is not None else None
+
+    # Build a parameterized, case-insensitive search expression. Using LOWER()
+    # explicitly avoids relying on the database/table collation.
+    query_text = q.strip().casefold()
+    search_params = {}
+    if query_text:
+        phrase_key = "search_phrase"
+        search_params[phrase_key] = f"%{query_text}%"
+
+        phrase_condition = f"""
+            (
+                LOWER(COALESCE(p.title, '')) LIKE :{phrase_key}
+                OR LOWER(COALESCE(p.doi, '')) LIKE :{phrase_key}
+                OR EXISTS (
+                    SELECT 1
+                    FROM paper_author pa
+                    JOIN author a ON a.author_id = pa.author_id
+                    WHERE pa.paper_id = p.paper_id
+                      AND LOWER(COALESCE(a.author_name, '')) LIKE :{phrase_key}
+                )
+            )
+        """
+
+        # Token matching makes "french fries" work even if the words appear
+        # separately or in a different order in the stored metadata.
+        search_terms = list(dict.fromkeys(
+            re.findall(r"[^\W_]+", query_text, flags=re.UNICODE)
+        ))
+        term_conditions = []
+
+        for index, term in enumerate(search_terms):
+            parameter_name = f"search_term_{index}"
+            search_params[parameter_name] = f"%{term}%"
+            term_conditions.append(f"""
+                (
+                    LOWER(COALESCE(p.title, '')) LIKE :{parameter_name}
+                    OR LOWER(COALESCE(p.doi, '')) LIKE :{parameter_name}
+                    OR EXISTS (
+                        SELECT 1
+                        FROM paper_author pa
+                        JOIN author a ON a.author_id = pa.author_id
+                        WHERE pa.paper_id = p.paper_id
+                          AND LOWER(COALESCE(a.author_name, '')) LIKE :{parameter_name}
+                    )
+                )
+            """)
+
+        if term_conditions:
+            keyword_condition = " AND ".join(term_conditions)
+            search_condition = f"({phrase_condition} OR ({keyword_condition}))"
+        else:
+            search_condition = phrase_condition
+    else:
+        search_condition = "1 = 1"
+
+    search_params.update({
+        "author": f"%{author.strip().casefold()}%" if author and author.strip() else None,
+        "year_from": year_from,
+        "year_to": year_to,
+        "publication_type": publication_type,
+        "topic_id": topic_id,
+        "user_id": user_id,
+        "limit": limit
+    })
+
     with engine.connect() as connection:
         if topic_id is not None:
-            owned = connection.execute(text("SELECT topic_id FROM research_topic WHERE topic_id = :topic_id AND owner_user_id = :user_id"), {"topic_id": topic_id, "user_id": user_id}).fetchone()
+            owned = connection.execute(
+                text("""
+                    SELECT topic_id
+                    FROM research_topic
+                    WHERE topic_id = :topic_id
+                      AND owner_user_id = :user_id
+                """),
+                {"topic_id": topic_id, "user_id": user_id}
+            ).fetchone()
             if not owned:
                 raise HTTPException(404, "Research topic not found.")
-        rows = connection.execute(text("""
-            SELECT p.* FROM academic_paper p
-            WHERE (p.title LIKE :search OR p.doi LIKE :search OR EXISTS (
-                SELECT 1 FROM paper_author pa JOIN author a ON a.author_id = pa.author_id
-                WHERE pa.paper_id = p.paper_id AND a.author_name LIKE :search))
-            AND (:author IS NULL OR EXISTS (SELECT 1 FROM paper_author pa JOIN author a ON a.author_id = pa.author_id
-                WHERE pa.paper_id = p.paper_id AND a.author_name LIKE :author))
-            AND (:year_from IS NULL OR p.publication_year >= :year_from)
-            AND (:year_to IS NULL OR p.publication_year <= :year_to)
-            AND (:publication_type IS NULL OR p.publication_type = :publication_type)
-            AND (:topic_id IS NULL OR EXISTS (SELECT 1 FROM paper_topic pt JOIN research_topic rt ON rt.topic_id = pt.topic_id WHERE pt.paper_id = p.paper_id AND pt.topic_id = :topic_id AND rt.owner_user_id = :user_id))
-            ORDER BY p.publication_year DESC, p.paper_id DESC LIMIT :limit
-        """), {"search": "%" + q.strip() + "%", "author": "%" + author.strip() + "%" if author else None,
-               "year_from": year_from, "year_to": year_to, "publication_type": publication_type,
-               "topic_id": topic_id, "user_id": user_id, "limit": limit}).mappings().all()
+
+        rows = connection.execute(text(f"""
+            SELECT p.*
+            FROM academic_paper p
+            WHERE {search_condition}
+              AND (
+                  :author IS NULL
+                  OR EXISTS (
+                      SELECT 1
+                      FROM paper_author pa
+                      JOIN author a ON a.author_id = pa.author_id
+                      WHERE pa.paper_id = p.paper_id
+                        AND LOWER(COALESCE(a.author_name, '')) LIKE :author
+                  )
+              )
+              AND (:year_from IS NULL OR p.publication_year >= :year_from)
+              AND (:year_to IS NULL OR p.publication_year <= :year_to)
+              AND (:publication_type IS NULL OR p.publication_type = :publication_type)
+              AND (
+                  :topic_id IS NULL
+                  OR EXISTS (
+                      SELECT 1
+                      FROM paper_topic pt
+                      JOIN research_topic rt ON rt.topic_id = pt.topic_id
+                      WHERE pt.paper_id = p.paper_id
+                        AND pt.topic_id = :topic_id
+                        AND rt.owner_user_id = :user_id
+                  )
+              )
+            ORDER BY p.publication_year DESC, p.paper_id DESC
+            LIMIT :limit
+        """), search_params).mappings().all()
+
         papers = [dict(row) for row in rows]
         for paper in papers:
-            paper["authors"] = connection.execute(text("""SELECT a.author_name FROM paper_author pa
-                JOIN author a ON a.author_id = pa.author_id WHERE pa.paper_id = :id ORDER BY pa.author_pos"""),
-                {"id": paper["paper_id"]}).scalars().all()
-    return {"search_query": q, "total_results": len(papers), "papers": papers}
+            paper["authors"] = connection.execute(text("""
+                SELECT a.author_name
+                FROM paper_author pa
+                JOIN author a ON a.author_id = pa.author_id
+                WHERE pa.paper_id = :id
+                ORDER BY pa.author_pos
+            """), {"id": paper["paper_id"]}).scalars().all()
+
+    return {
+        "search_query": q,
+        "total_results": len(papers),
+        "papers": papers
+    }
 
 
 # Bookmark a paper for the logged-in user
