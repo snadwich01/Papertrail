@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel
 from typing import List, Optional
 import requests
@@ -7,9 +7,9 @@ import re
 from fastapi import Depends
 from services.auth import get_current_user, security
 from fastapi.security import HTTPAuthorizationCredentials
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from database import engine
-from services.crossref import search_crossref
+from services.crossref import search_crossref_page
 
 
 # Create a router for academic papers
@@ -29,15 +29,34 @@ class PaperCreate(BaseModel):
     original_link: Optional[str] = None
 
 
+# Limit numbered Crossref navigation to a reliable window of 10,000 results.
+# This limit does not apply to the local PaperTrail catalogue.
+CROSSREF_WINDOW = 10_000
+
+
+def search_page(query, papers, total, offset, limit, available):
+    return {
+        "search_query": query,
+        "total_results": total,
+        "available_results": available,
+        "offset": offset,
+        "limit": limit,
+        "has_more": offset + limit < available,
+        "papers": papers
+    }
+
+
 # Search for academic papers using Crossref
 @router.get("/search")
 def search_papers(
+    response: Response,
     q: str = Query("", max_length=200),
     limit: int = Query(10, ge=1, le=20),
     author: Optional[str] = None,
     year_from: Optional[int] = Query(None, ge=1, le=9999),
     year_to: Optional[int] = Query(None, ge=1, le=9999),
-    publication_type: Optional[str] = None
+    publication_type: Optional[str] = None,
+    offset: int = Query(0, ge=0, lt=CROSSREF_WINDOW)
 ):
 
     if len(q.strip()) < 2 and not (author or year_from or year_to or publication_type):
@@ -45,16 +64,15 @@ def search_papers(
     if year_from and year_to and year_from > year_to:
         raise HTTPException(400, "Start year must not exceed end year.")
     try:
-        # Search Crossref using our existing function
-        papers = search_crossref(q, limit, author, year_from, year_to, publication_type)
+        rows = min(limit, CROSSREF_WINDOW - offset)
+        papers, total = search_crossref_page(
+            q, rows, author, year_from, year_to, publication_type, offset
+        )
+        # The browser may reuse a recently visited public search page.
+        response.headers["Cache-Control"] = "private, max-age=60"
+        return search_page(q, papers, total, offset, limit, min(total, CROSSREF_WINDOW))
 
-        return {
-            "search_query": q,
-            "total_results": len(papers),
-            "papers": papers
-        }
-
-    except requests.RequestException:
+    except (requests.RequestException, ValueError, KeyError, TypeError):
         raise HTTPException(
             status_code=502,
             detail="Could not connect to Crossref."
@@ -226,6 +244,7 @@ def search_local_papers(
     year_to: Optional[int] = Query(None, ge=1, le=9999),
     publication_type: Optional[str] = None,
     topic_id: Optional[int] = None,
+    offset: int = Query(0, ge=0, le=2_147_483_647),
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
 ):
     """
@@ -303,7 +322,8 @@ def search_local_papers(
         "publication_type": publication_type,
         "topic_id": topic_id,
         "user_id": user_id,
-        "limit": limit
+        "limit": limit,
+        "offset": offset
     })
 
     with engine.connect() as connection:
@@ -320,8 +340,9 @@ def search_local_papers(
             if not owned:
                 raise HTTPException(404, "Research topic not found.")
 
-        rows = connection.execute(text(f"""
-            SELECT p.*
+        # Reuse exactly the same filters for the count and the page. All user
+        # values are bound parameters, including the page size and offset.
+        matching_papers = f"""
             FROM academic_paper p
             WHERE {search_condition}
               AND (
@@ -348,25 +369,31 @@ def search_local_papers(
                         AND rt.owner_user_id = :user_id
                   )
               )
+        """
+        total = connection.execute(
+            text(f"SELECT COUNT(*) {matching_papers}"), search_params
+        ).scalar_one()
+        rows = connection.execute(text(f"""
+            SELECT p.* {matching_papers}
             ORDER BY p.publication_year DESC, p.paper_id DESC
-            LIMIT :limit
+            LIMIT :limit OFFSET :offset
         """), search_params).mappings().all()
 
-        papers = [dict(row) for row in rows]
-        for paper in papers:
-            paper["authors"] = connection.execute(text("""
-                SELECT a.author_name
+        # One lookup for all authors on this page, preserving author order.
+        papers = [dict(row, authors=[]) for row in rows]
+        if papers:
+            by_id = {paper["paper_id"]: paper for paper in papers}
+            authors_query = text("""
+                SELECT pa.paper_id, a.author_name
                 FROM paper_author pa
                 JOIN author a ON a.author_id = pa.author_id
-                WHERE pa.paper_id = :id
-                ORDER BY pa.author_pos
-            """), {"id": paper["paper_id"]}).scalars().all()
+                WHERE pa.paper_id IN :paper_ids
+                ORDER BY pa.paper_id, pa.author_pos
+            """).bindparams(bindparam("paper_ids", expanding=True))
+            for paper_id, author_name in connection.execute(authors_query, {"paper_ids": list(by_id)}):
+                by_id[paper_id]["authors"].append(author_name)
 
-    return {
-        "search_query": q,
-        "total_results": len(papers),
-        "papers": papers
-    }
+    return search_page(q, papers, total, offset, limit, total)
 
 
 # Bookmark a paper for the logged-in user
@@ -437,11 +464,23 @@ def bookmark_paper(
 # View all papers bookmarked by the logged-in user
 @router.get("/bookmarks")
 def get_bookmarks(
-    user_id: int = Depends(get_current_user)
+    user_id: int = Depends(get_current_user),
+    keys_only: bool = False
 ):
 
     # Connect to the database
     with engine.connect() as connection:
+
+        # Discover checks existing bookmarks without downloading a second
+        # copy of every title, link and publication detail in the library.
+        if keys_only:
+            keys = connection.execute(text("""
+                SELECT p.paper_id, p.doi
+                FROM bookmarks b
+                JOIN academic_paper p ON p.paper_id = b.paper_id
+                WHERE b.user_id = :user_id
+            """), {"user_id": user_id}).mappings().all()
+            return {"papers": [dict(key) for key in keys]}
 
         # Find all papers bookmarked by this user
         result = connection.execute(

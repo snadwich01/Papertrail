@@ -36,30 +36,48 @@ function renderTopicCard(topic) {
 
   const top = document.createElement("div");
   top.className = "pt-topic-card-top";
-  top.appendChild(topicElement("span", "pt-topic-card-icon", "#"));
-  top.appendChild(topicElement(
-    "span",
-    "pt-topic-paper-count",
-    `${Number(topic.paper_count) || 0} ${(Number(topic.paper_count) || 0) === 1 ? "paper" : "papers"}`
-  ));
-
-  const title = topicElement("h3", "pt-topic-card-title", topic.topic_name);
-  const description = topicElement(
-    "p",
-    "pt-topic-card-description",
-    Number(topic.paper_count) > 0
-      ? "Explore the academic papers connected to this research area."
-      : "This topic is ready for its first academic paper."
+  top.appendChild(PaperTrailUI.iconBox("topic", "sand"));
+  top.appendChild(
+    topicElement(
+      "span",
+      "pt-topic-paper-count",
+      `${Number(topic.paper_count) || 0} ${(Number(topic.paper_count) || 0) === 1 ? "paper" : "papers"}`
+    )
   );
 
+  const title = topicElement("h3", "pt-topic-card-title", topic.topic_name);
   const open = document.createElement("a");
   open.className = "pt-project-open-link";
   open.href = `topic-details.html?id=${encodeURIComponent(topic.topic_id)}`;
   open.textContent = "Explore topic →";
 
-  card.append(top, title, description, open);
+  card.append(top, title, open);
   return card;
 }
+
+// Match the names of topics already loaded for this account.
+let collection = [];
+const listFilter = document.getElementById("list-filter");
+function displayCollection() {
+  if (topicListStatus.classList.contains("error")) return;
+  const query = listFilter.value.toLowerCase().trim();
+  const matches = collection.filter((item) => item.topic_name.toLowerCase().includes(query));
+  topicListCount.textContent = `${matches.length} ${matches.length === 1 ? "topic" : "topics"}`;
+  topicList.replaceChildren();
+  setTopicStatus(topicListStatus, "");
+  if (!matches.length) {
+    topicList.appendChild(
+      topicEmptyState(
+        collection.length ? "No matching topics" : "No topics yet",
+        collection.length
+          ? "Try another search or clear the filter."
+          : "Choose New topic to create your first topic."
+      )
+    );
+  }
+  for (const item of matches) topicList.appendChild(renderTopicCard(item));
+}
+listFilter.addEventListener("input", displayCollection);
 
 async function loadResearchTopics() {
   setTopicStatus(topicListStatus, "Loading your research topics…");
@@ -67,27 +85,14 @@ async function loadResearchTopics() {
   try {
     const result = await PaperTrailAPI.get("/research-topics/");
     const topics = result.topics || [];
-    const linkedTopics = topics.filter(topic => Number(topic.paper_count) > 0).length;
+    const linkedTopics = topics.filter((topic) => Number(topic.paper_count) > 0).length;
     const totalConnections = topics.reduce((sum, topic) => sum + (Number(topic.paper_count) || 0), 0);
 
     document.getElementById("topic-total-count").textContent = result.total_topics ?? topics.length;
     document.getElementById("topic-used-count").textContent = linkedTopics;
     document.getElementById("topic-link-count").textContent = totalConnections;
-    topicListCount.textContent = `${topics.length} ${topics.length === 1 ? "topic" : "topics"}`;
-
-    topicList.replaceChildren();
-
-    if (!topics.length) {
-      topicList.appendChild(topicEmptyState(
-        "Your personal library is ready for its first topic.",
-        "Create a research topic above. Only you will be able to see and manage it."
-      ));
-      setTopicStatus(topicListStatus, "No research topics have been created yet.");
-      return;
-    }
-
-    topics.forEach(topic => topicList.appendChild(renderTopicCard(topic)));
-    setTopicStatus(topicListStatus, "Your research topics loaded.", "success");
+    collection = topics;
+    displayCollection();
   } catch (error) {
     topicListCount.textContent = "Unavailable";
     topicList.replaceChildren(topicEmptyState("Research topics could not load.", error.message));
@@ -95,8 +100,9 @@ async function loadResearchTopics() {
   }
 }
 
-topicCreateForm.addEventListener("submit", async event => {
+topicCreateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (topicCreateButton.disabled) return;
   const topicName = topicNameInput.value.trim();
 
   if (topicName.length < 2) {
@@ -111,7 +117,10 @@ topicCreateForm.addEventListener("submit", async event => {
   try {
     const created = await PaperTrailAPI.post("/research-topics/", { topic_name: topicName });
     topicCreateForm.reset();
-    setTopicStatus(topicCreateStatus, `“${created.topic_name}” was added to your personal library.`, "success");
+    document.getElementById("create-dialog").close();
+    setTopicStatus(topicCreateStatus, "");
+    document.getElementById("creation-message").textContent = `Created “${created.topic_name}”.`;
+    listFilter.value = "";
     await loadResearchTopics();
   } catch (error) {
     setTopicStatus(topicCreateStatus, error.message, "error");

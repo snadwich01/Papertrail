@@ -1,1 +1,42 @@
-Stage 7: back up frontend outside the Git repository, extract this ZIP into the PaperTrail root, and keep backend and database unchanged. Start XAMPP MySQL, run uvicorn main:app --reload from backend with your virtual environment active, and open frontend/index.html using Live Server. Test Personal notes and Assignments with owner and member accounts.
+PaperTrail v3 | Scrolling homepage and faster Crossref lookups
+
+If you installed the update with the PaperTraaaaaail page links and
+the interactive review circle, you already have v2. Use
+PaperTrail-v3-Update.zip. Only the changed files are in that ZIP.
+
+If you still use the old uploaded code or the first UI update, use
+PaperTrail-v3-Full.zip instead. Extract it separately, open its
+Papertrail-main folder and follow the same merge steps.
+
+1. Stop the API with Ctrl+C. Make a backup of your project.
+2. Extract the ZIP separately. Copy frontend, backend and
+   UI-CHANGES.md into your existing project folder, beside database.
+   Merge the folders and replace matching files. If your group has
+   made other edits, compare those files first.
+3. Keep your .env, .venv and database. No new packages, SQL scripts
+   or required settings. Start MySQL in XAMPP.
+4. In Windows Command Prompt, start in your current project folder.
+
+   cd backend
+   .venv\Scripts\activate.bat
+   uvicorn main:app --reload
+
+   Skip the first command if you are in backend already.
+   Skip the second if (.venv) already appears in your prompt.
+
+5. Open frontend/index.html using VS Code Live Server on port 5500.
+   Press Ctrl+F5 once so the new styles and scripts load.
+
+Try the changes
+
+- Click Explore on the homepage or simply scroll. Try the demo
+  opens the five sample tools. The demo resets when you reload.
+- In the real app, sign in. Search for a topic in Discover papers,
+  open page 2 and go back to page 1. Repeated searches can now reuse
+  recent results. A first request still depends on Crossref.
+- Paste an exact DOI to fetch that paper directly. Choose a saved
+  paper and click Cite. Only your own bookmarks can be cited.
+
+See UI-CHANGES.md for the file list, test results and optional project
+contact setting. Both frontend and backend need updating on a hosted
+installation. No deployment is included.

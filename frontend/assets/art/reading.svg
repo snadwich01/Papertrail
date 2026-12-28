@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 210" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="6" patternTransform="rotate(27)">
+      <path stroke="#405846" stroke-opacity=".33" stroke-width="1.6" d="M2 0v7"/>
+    </pattern>
+    <g id="leaf" stroke-width="1.6">
+      <path d="M0 0Q-21-29-2-61 19-32 0 0Z" fill="currentColor"/>
+      <path d="M0 0Q-2-19-1-46" stroke="#f8f3ea"/>
+    </g>
+    <g id="twig" stroke="#455b4b" stroke-width="2.5">
+      <path d="M0 0Q-21-64-101-119"/>
+      <use href="#leaf" transform="translate(-90 -111) rotate(-52) scale(.78)" color="#455b4b"/>
+      <use href="#leaf" transform="translate(-73 -98) rotate(1) scale(.76)" color="#a7b39a"/>
+      <use href="#leaf" transform="translate(-64 -91) rotate(-87) scale(.9)" color="#82957c"/>
+      <use href="#leaf" transform="translate(-45 -71) rotate(16) scale(.83)" color="#455b4b"/>
+      <use href="#leaf" transform="translate(-33 -55) rotate(-73)" color="#a3b196"/>
+      <use href="#leaf" transform="translate(-17 -33) rotate(15) scale(.7)" color="#82957c"/>
+      <use href="#leaf" transform="translate(-9 -20) rotate(-82) scale(.9)" color="#455b4b"/>
+    </g>
+  </defs>
+  <circle cx="365" cy="87" r="64" fill="#e6af8e"/>
+  <path d="M84 159q80-74 135-70c48 3 66-39 118 0s86-11 138 19l47 49Z" fill="#dee2d4"/>
+  <path d="M99 162q72-53 123-46c43 5 63 32 109 4s84-42 123-28q48 17 94 74Z" fill="#c3cdb8"/>
+  <path d="M321 131q94-48 141-30l71 47" stroke="#82957c" stroke-width="1.4"/>
+  <path d="M397 132q57-48 127 5l16 23H392" fill="url(#hatch)"/>
+  <g stroke="#455b4b" stroke-width="2.4">
+    <path d="M237 46q10-3 18 6 3-10 16-13m-1 26q7-2 13 4 3-8 11-9m130-12q7-4 13 2 2-9 10-11"/>
+    <path d="M63 182h484m-505 0h12m503 0h18m-457 8h94m12 0h37m140 0h109m-69 7h37M91 175h45"/>
+  </g>
+  <use href="#twig" transform="translate(193 166) rotate(-9) scale(.95)"/>
+  <use href="#twig" transform="translate(174 170) rotate(35) scale(.85)"/>
+  <use href="#twig" transform="translate(477 177) scale(-.66 .66) rotate(12)"/>
+  <g stroke="#354c3e" stroke-width="3">
+    <!-- Linen-bound volumes and deckled page edges. -->
+    <path d="M128 149h263q17 0 17 17t-17 16H128q-5-3 0-7v-19q-6-4 0-7Z" fill="#455b4b"/>
+    <path d="M129 155h229q-6 12 0 21H129q-5-10 0-21Z" fill="#f6e8d3"/>
+    <path d="M144 162h88m-99 6h55m17 0h101m-42-7h86m-21 9h18" stroke="#b19b7e" stroke-width="1.6"/>
+    <path d="M367 155q-4 12 0 21m7-21q-4 12 0 21m15-21q7 11 0 21" stroke="#dcb894" stroke-width="2.2"/>
+    <path d="M158 121h262v6q-6 9 0 16v6H158q-14-1-14-14t14-14Z" fill="#bb7557"/>
+    <path d="M202 127h218q-6 9 0 16H202q-7-7 0-16Z" fill="#fffcf7"/>
+    <path d="M210 133h130m-42 5h113m-35-5h34" stroke="#b19b7e" stroke-width="1.5"/>
+    <path d="M161 125q-8 9 0 20m7-20q-8 9 0 20m20-19q-7 8 0 18" stroke="#ffe8bd" stroke-width="2"/>
+    <!-- Open pages. -->
+    <path d="m120 116 15-18 120-3 24 19 18-17 94-15 49 34q2 5-5 5H293q-17 9-32 0H124Z" fill="#61735c"/>
+    <path d="M130 110q54-50 147 3 91-50 149-6l6 8q-76-11-142 2-13 9-25 0-72-13-140-2Z" fill="#f8f3ea"/>
+    <path d="M144 101q70-59 133 10 55-63 132-11l15 10q-64-20-147 8-83-28-146-8Z" fill="#fffcf7"/>
+    <path d="m143 98 26-37q68 2 108 47 49-48 107-47l26 39q-58-21-133 16-73-37-134-18Z" fill="#fffcf7"/>
+    <path d="M277 108v10M175 72q55 1 91 33m-99-24q44-6 91 20m123-28q-42 0-83 27m89-18q-42-7-91 21" stroke-width="1.6" stroke="#81927c"/>
+    <path d="M229 107q-15 10-12 34l14-7 10 11q-4-23 10-33Z" fill="#bd6e50" stroke-width="2.4"/>
+    <!-- Ceramic cup. -->
+    <path d="M495 123c49-27 51 32 9 35h-9v-9c35 1 34-35 0-13Z" fill="#f7e4cd"/>
+    <path d="M426 116h80q-2 46-25 59h-31q-22-13-24-59Z" fill="#edc6a5"/>
+    <path d="M437 123q4 37 29 50h-15q-20-16-23-50Z" fill="url(#hatch)" stroke="none"/>
+    <ellipse cx="466" cy="116" rx="40" ry="8" fill="#fff6e8"/>
+    <ellipse cx="466" cy="118" rx="31" ry="4" fill="#6b4a36" stroke-width="1.4"/>
+    <path d="M416 174h101q-7 8-21 8h-61q-12 0-19-8Z" fill="#fffcf7"/>
+    <path d="M458 98c12-15-11-18 4-36m12 36c12-11-6-18 7-30" stroke="#81927c" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -38,7 +38,7 @@ function renderProjectCard(project) {
   const cardTop = document.createElement("div");
   cardTop.className = "pt-project-card-top";
 
-  const icon = projectText("span", "pt-project-card-icon", "⌂");
+  const icon = PaperTrailUI.iconBox("project", "clay");
   const role = projectText(
     "span",
     `pt-role-pill ${project.your_role === "owner" ? "owner" : ""}`,
@@ -47,11 +47,7 @@ function renderProjectCard(project) {
   cardTop.append(icon, role);
 
   const title = projectText("h3", "pt-project-card-title", project.project_name);
-  const description = projectText(
-    "p",
-    "pt-project-card-description",
-    project.description || "No description has been added yet."
-  );
+  const description = projectText("p", "pt-project-card-description", project.description || "");
 
   const meta = document.createElement("div");
   meta.className = "pt-project-card-meta";
@@ -66,45 +62,56 @@ function renderProjectCard(project) {
   return card;
 }
 
+// Filter the loaded list locally, including long project descriptions.
+let collection = [];
+const listFilter = document.getElementById("list-filter");
+function displayCollection() {
+  if (projectListStatus.classList.contains("error")) return;
+  const query = listFilter.value.toLowerCase().trim();
+  const matches = collection.filter((item) =>
+    [item.project_name, item.description, item.owner_name].join(" ").toLowerCase().includes(query)
+  );
+  projectListCount.textContent = `${matches.length} ${matches.length === 1 ? "project" : "projects"}`;
+  projectList.replaceChildren();
+  projectStatus(projectListStatus, "");
+  if (!matches.length) {
+    projectList.appendChild(
+      projectEmptyState(
+        collection.length ? "No matching projects" : "No projects yet",
+        collection.length
+          ? "Try another search or clear the filter."
+          : "Choose New project to create your first project."
+      )
+    );
+  }
+  for (const item of matches) projectList.appendChild(renderProjectCard(item));
+}
+listFilter.addEventListener("input", displayCollection);
+
 async function loadProjects() {
   projectStatus(projectListStatus, "Loading your projects…");
 
   try {
     const result = await PaperTrailAPI.get("/projects/");
     const projects = result.projects || [];
-    const owned = projects.filter(project => project.your_role === "owner").length;
+    const owned = projects.filter((project) => project.your_role === "owner").length;
     const joined = projects.length - owned;
 
     document.getElementById("project-total-count").textContent = result.total_projects ?? projects.length;
     document.getElementById("project-owned-count").textContent = owned;
     document.getElementById("project-member-count").textContent = joined;
-    projectListCount.textContent = `${projects.length} ${projects.length === 1 ? "project" : "projects"}`;
-
-    projectList.replaceChildren();
-
-    if (!projects.length) {
-      projectList.appendChild(projectEmptyState(
-        "Your first research project starts here.",
-        "Create a project above, or ask another project owner to add you as a member."
-      ));
-      projectStatus(projectListStatus, "No projects yet. Create one to get started.");
-      return;
-    }
-
-    projects.forEach(project => projectList.appendChild(renderProjectCard(project)));
-    projectStatus(projectListStatus, "Your projects are up to date.", "success");
+    collection = projects;
+    displayCollection();
   } catch (error) {
     projectListCount.textContent = "Unavailable";
-    projectList.replaceChildren(projectEmptyState(
-      "We couldn't load your projects.",
-      error.message
-    ));
+    projectList.replaceChildren(projectEmptyState("We couldn't load your projects.", error.message));
     projectStatus(projectListStatus, error.message, "error");
   }
 }
 
-projectCreateForm.addEventListener("submit", async event => {
+projectCreateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (projectCreateButton.disabled) return;
 
   const projectName = projectNameInput.value.trim();
   const description = projectDescriptionInput.value.trim();
@@ -125,7 +132,10 @@ projectCreateForm.addEventListener("submit", async event => {
     });
 
     projectCreateForm.reset();
-    projectStatus(projectCreateStatus, `“${created.project_name}” was created. You are its owner and first member.`, "success");
+    document.getElementById("create-dialog").close();
+    projectStatus(projectCreateStatus, "");
+    document.getElementById("creation-message").textContent = `Created “${created.project_name}”.`;
+    listFilter.value = "";
     await loadProjects();
   } catch (error) {
     projectStatus(projectCreateStatus, error.message, "error");

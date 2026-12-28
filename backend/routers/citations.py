@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from database import engine
 from services.auth import get_current_user
-from urllib.parse import quote
+from services.crossref import get_doi_metadata
 import requests
 
 router = APIRouter(prefix='/citations', tags=['Citation Generator'])
@@ -30,9 +30,7 @@ def citation_metadata(paper_id: int, user_id: int = Depends(get_current_user)):
     # Retrieve richer bibliographic fields when a DOI is available.
     if paper['doi']:
         try:
-            response = requests.get('https://api.crossref.org/works/' + quote(paper['doi'], safe=''), timeout=8)
-            response.raise_for_status()
-            item = response.json()['message']
+            item = get_doi_metadata(paper['doi'])
             result.update({key: item.get(key) for key in ('volume', 'issue', 'page', 'publisher', 'article-number')})
             result['container'] = (item.get('container-title') or [''])[0]
             result['authors'] = item.get('author') or result['authors']

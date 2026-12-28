@@ -1,248 +1,184 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#455B4B">
-  <title>Your workspace | PaperTrail</title>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#455B4B" />
+    <title>Overview | PaperTrail</title>
+    <link rel="icon" type="image/svg+xml" href="assets/art/mark.svg" />
+    <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/vendor/tabler.min.css" />
+    <link rel="stylesheet" href="assets/css/papertrail.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/profile-picture.css" />
+  </head>
+  <body class="pt-dashboard-app" data-page="dashboard">
+    <a class="pt-skip" href="#main">Skip to content</a>
+    <div class="pt-dashboard-layout">
+      <!-- feature-page.js supplies the same navigation and search on every page. -->
+      <aside class="pt-sidebar" id="pt-sidebar"></aside>
+      <div class="pt-sidebar-backdrop" id="pt-sidebar-backdrop" aria-hidden="true"></div>
+      <div class="pt-dashboard-content">
+        <header class="pt-dashboard-topbar"></header>
+        <main class="pt-dashboard-main" id="main" tabindex="-1">
+          <section class="pt-dashboard-intro pt-welcome">
+            <div>
+              <p class="pt-date-line"><span data-icon="date"></span><time id="current-date"></time></p>
+              <h1 id="welcome-heading">Welcome back<span id="welcome-name"></span>.</h1>
+            </div>
+            <img src="assets/art/reading.svg" alt="" width="305" height="106" />
+          </section>
 
-  <!-- Load our chosen fonts: Lora for headings and Geist for interface text. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+          <section class="pt-dashboard-stats" aria-label="Your research at a glance">
+            <a href="saved-papers.html">
+              <span class="pt-icon-box" data-icon="saved"></span><strong id="stat-saved-papers">—</strong>
+              <span>Bookmarks</span><span data-icon="diagonal"></span>
+            </a>
+            <a href="research-topics.html">
+              <span class="pt-icon-box sand" data-icon="topic"></span><strong id="stat-topics">—</strong>
+              <span>Research topics</span><span data-icon="diagonal"></span>
+            </a>
+            <a href="projects.html">
+              <span class="pt-icon-box clay" data-icon="project"></span><strong id="stat-projects">—</strong>
+              <span>Projects</span><span data-icon="diagonal"></span>
+            </a>
+            <a href="assignments.html">
+              <span class="pt-icon-box olive" data-icon="assignment"></span
+              ><strong id="stat-assigned-papers">—</strong> <span>Assignments</span
+              ><span data-icon="diagonal"></span>
+            </a>
+          </section>
 
-  <!-- Tabler provides the responsive UI foundation used throughout PaperTrail. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.2/dist/css/tabler.min.css">
-  <link rel="stylesheet" href="assets/css/papertrail.css">
-  <link rel="stylesheet" href="assets/css/dashboard.css">
-  <link rel="stylesheet" href="assets/css/profile-picture.css">
-</head>
-<body class="pt-dashboard-app">
-  <div class="pt-dashboard-layout">
-
-    <!-- The left sidebar holds PaperTrail branding and the main feature navigation. -->
-    <aside class="pt-sidebar" id="pt-sidebar" aria-label="Main navigation">
-      <div class="pt-sidebar-top">
-        <a class="pt-sidebar-logo" href="index.html" aria-label="PaperTrail public homepage">
-          <span class="pt-sidebar-logo-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48"><path d="M8 10.5c6.2-2.2 11.5-1.6 16 1.8v25c-4.5-3.4-9.8-4-16-1.8z"></path><path d="M40 10.5c-6.2-2.2-11.5-1.6-16 1.8v25c4.5-3.4 9.8-4 16-1.8z"></path><path d="M24 12.3v25"></path></svg>
-          </span>
-          <span>PaperTrail</span>
-        </a>
-        <button class="pt-sidebar-close" id="pt-sidebar-close" type="button" aria-label="Close navigation">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
-        </button>
-      </div>
-
-      <nav class="pt-sidebar-nav">
-        <p class="pt-sidebar-label">WORKSPACE</p>
-        <a class="pt-sidebar-link active" href="dashboard.html" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
-          <span>Overview</span>
-          <span class="pt-sidebar-active-mark"></span>
-        </a>
-
-        <p class="pt-sidebar-label pt-sidebar-label-spaced">DISCOVER & ORGANISE</p>
-        <a class="pt-sidebar-link" href="discover-papers.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-          <span>Discover papers</span>
-        </a>
-        <a class="pt-sidebar-link" href="authors.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle><path d="M4 21v-2a8 8 0 0 1 16 0v2"></path></svg><span>Author history</span></a>
-        <a class="pt-sidebar-link" href="saved-papers.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg>
-          <span>Bookmarks</span>
-        </a>
-        <a class="pt-sidebar-link" href="personal-notes.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="m8 8 8 0M8 12h8M8 16h5"></path></svg>
-          <span>Personal notes</span>
-        </a>
-
-        <p class="pt-sidebar-label pt-sidebar-label-spaced">COLLABORATE</p>
-                <a class="pt-sidebar-link" href="projects.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"></path></svg>
-          <span>Projects</span>
-        </a>
-        <a class="pt-sidebar-link" href="assignments.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M9 3h6v3H9z"></path><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="m8 12 2 2 5-5M8 17h8"></path></svg>
-          <span>Assignments</span>
-        </a>
-        <a class="pt-sidebar-link" href="project-comments.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"></path></svg>
-          <span>Project comments</span>
-        </a>
-
-        <p class="pt-sidebar-label pt-sidebar-label-spaced">RESEARCH</p>
-        <a class="pt-sidebar-link" href="research-topics.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"></path><circle cx="8" cy="5" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="19" r="2"></circle></svg>
-          <span>Research topics</span>
-        </a>
-      </nav>
-
-      <div class="pt-sidebar-bottom">
-        <div class="pt-sidebar-note">
-          <span class="pt-sidebar-note-icon">✳</span>
-          <p><strong>A little progress, every day.</strong><span>Keep your research moving.</span></p>
-        </div>
-        <div class="pt-sidebar-profile">
-          <span class="pt-user-avatar" id="sidebar-avatar">P</span>
-          <span class="pt-sidebar-profile-text"><strong id="sidebar-name">Loading account…</strong><small id="sidebar-email">Checking your account</small></span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- This backdrop closes the sidebar when the mobile navigation is open. -->
-    <button class="pt-sidebar-backdrop" id="pt-sidebar-backdrop" type="button" aria-label="Close navigation"></button>
-
-    <div class="pt-dashboard-content">
-      <!-- The top bar contains the mobile menu, page location, account and sign-out button. -->
-      <header class="pt-dashboard-topbar">
-        <div class="pt-topbar-left">
-          <button class="pt-menu-button" id="pt-menu-button" type="button" aria-label="Open navigation" aria-controls="pt-sidebar" aria-expanded="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-          </button>
-          <div class="pt-breadcrumb"><span>Workspace</span><span class="pt-breadcrumb-divider">/</span><strong>Overview</strong></div>
-        </div>
-        <div class="pt-topbar-right">
-          <span class="pt-topbar-date" id="current-date">Your research workspace</span>
-          <div class="pt-topbar-user">
-            <span class="pt-user-avatar pt-user-avatar-small" id="topbar-avatar">P</span>
-            <span class="pt-topbar-user-name" id="topbar-name">PaperTrail member</span>
-          </div>
-          <button class="pt-signout-button" id="logout-button" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"></path></svg>
-            <span>Sign out</span>
-          </button>
-        </div>
-      </header>
-
-      <main class="pt-dashboard-main">
-        <!-- The greeting is personalised after the current user is loaded from FastAPI. -->
-        <section class="pt-dashboard-intro">
-          <div>
-            <p class="pt-dashboard-eyebrow">YOUR RESEARCH WORKSPACE</p>
-            <h1 id="welcome-heading">Welcome back.</h1>
-            <p class="pt-dashboard-intro-text">Your research, your notes and your team's progress — all coming together.</p>
-          </div>
-          <div class="pt-intro-side-note">
-            <span class="pt-intro-sparkle">✳</span>
-            <span><strong>Make room for good ideas.</strong><small id="account-email">Your PaperTrail workspace</small></span>
-          </div>
-        </section>
-
-        <!-- These four cards are layout placeholders until the dashboard data is connected in Part B. -->
-        <section class="pt-dashboard-stats" aria-label="Research statistics">
-          <article class="pt-stat-card">
-            <div class="pt-stat-card-top"><span class="pt-stat-icon sage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2z"></path></svg></span><span class="pt-stat-caption">YOUR LIBRARY</span></div>
-            <strong class="pt-stat-value" id="stat-saved-papers">—</strong>
-            <span class="pt-stat-title">Bookmarks</span>
-            <span class="pt-stat-footnote">Your personal reading list</span>
-          </article>
-          <article class="pt-stat-card">
-            <div class="pt-stat-card-top"><span class="pt-stat-icon terracotta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"></path></svg></span><span class="pt-stat-caption">TEAMWORK</span></div>
-            <strong class="pt-stat-value" id="stat-projects">—</strong>
-            <span class="pt-stat-title">Research projects</span>
-            <span class="pt-stat-footnote">Projects you belong to</span>
-          </article>
-          <article class="pt-stat-card">
-            <div class="pt-stat-card-top"><span class="pt-stat-icon sand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"></rect><path d="M8 5V3h8v2M8 11h8M8 15h5"></path></svg></span><span class="pt-stat-caption">YOUR READING</span></div>
-            <strong class="pt-stat-value" id="stat-assigned-papers">—</strong>
-            <span class="pt-stat-title">Assigned papers</span>
-            <span class="pt-stat-footnote">Papers waiting for your review</span>
-          </article>
-          <article class="pt-stat-card">
-            <div class="pt-stat-card-top"><span class="pt-stat-icon olive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"></path><circle cx="8" cy="5" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="10" cy="19" r="2"></circle></svg></span><span class="pt-stat-caption">DISCOVERIES</span></div>
-            <strong class="pt-stat-value" id="stat-topics">—</strong>
-            <span class="pt-stat-title">Research topics</span>
-            <span class="pt-stat-footnote">Topics in your personal library</span>
-          </article>
-        </section>
-
-        <section class="pt-dashboard-content-grid">
-          <div class="pt-dashboard-main-column">
-
-            <!-- The progress ring and counts are calculated from the logged-in user's assignments. -->
-            <article class="pt-dashboard-panel pt-progress-panel">
+          <div class="pt-dashboard-grid">
+            <section class="pt-dashboard-panel pt-queue" aria-labelledby="queue-heading">
               <div class="pt-panel-heading">
-                <div><p class="pt-panel-eyebrow">KEEP MOVING FORWARD</p><h2>Review progress</h2></div>
-                <span class="pt-panel-tag">YOUR ASSIGNMENTS</span>
+                <h2 id="queue-heading" aria-live="polite" aria-atomic="true">
+                  <span id="queue-title">Review queue</span> <span id="queue-total"></span>
+                </h2>
+                <a
+                  href="assignments.html?status=open"
+                  id="queue-link"
+                  aria-label="View all unfinished reviews"
+                  >View all <span data-icon="arrow"></span
+                ></a>
+              </div>
+              <div id="assignments-list" class="pt-data-list">
+                <p class="pt-loading-state">Loading assignments…</p>
+              </div>
+              <div class="pt-queue-footer">
+                <span id="queue-message" role="status"></span>
+                <div id="queue-paging" hidden>
+                  <button
+                    id="queue-prev"
+                    type="button"
+                    class="pt-icon-button"
+                    aria-label="Previous reviews"
+                    data-icon="right"
+                  ></button>
+                  <span id="queue-range" aria-live="polite"></span>
+                  <button
+                    id="queue-next"
+                    type="button"
+                    class="pt-icon-button"
+                    aria-label="Next reviews"
+                    data-icon="right"
+                  ></button>
+                </div>
+              </div>
+            </section>
+            <section class="pt-dashboard-panel pt-progress-panel" aria-labelledby="progress-heading">
+              <div class="pt-panel-heading">
+                <h2 id="progress-heading">My review progress</h2>
+                <a id="all-assignments" href="assignments.html" aria-label="Open assignments"
+                  ><span data-icon="diagonal"></span
+                ></a>
+                <button type="button" id="queue-open" hidden>All unfinished</button>
               </div>
               <div class="pt-progress-layout">
-                <div class="pt-progress-ring" id="progress-ring" role="img" aria-label="Review progress: 0 percent completed">
-                  <div class="pt-progress-ring-inner"><strong id="progress-percent">0%</strong><span>completed</span></div>
+                <button
+                  class="pt-progress-ring"
+                  id="progress-ring"
+                  type="button"
+                  aria-label="Loading progress"
+                  aria-controls="assignments-list"
+                  aria-pressed="true"
+                  title="Show unfinished reviews"
+                  disabled
+                >
+                  <span
+                    ><strong id="progress-percent">—</strong><small id="progress-left">Loading</small></span
+                  >
+                </button>
+                <div class="pt-progress-legend" role="group" aria-label="Filter your reviews">
+                  <button
+                    type="button"
+                    data-review="completed"
+                    aria-controls="assignments-list"
+                    aria-pressed="false"
+                    disabled
+                  >
+                    <span>Completed</span><strong id="count-completed">—</strong
+                    ><span data-icon="right"></span>
+                  </button>
+                  <button
+                    type="button"
+                    data-review="in progress"
+                    aria-controls="assignments-list"
+                    aria-pressed="false"
+                    disabled
+                  >
+                    <span>In progress</span><strong id="count-in-progress">—</strong
+                    ><span data-icon="right"></span>
+                  </button>
+                  <button
+                    type="button"
+                    data-review="not started"
+                    aria-controls="assignments-list"
+                    aria-pressed="false"
+                    disabled
+                  >
+                    <span>Not started</span><strong id="count-not-started">—</strong
+                    ><span data-icon="right"></span>
+                  </button>
                 </div>
-                <div class="pt-progress-description">
-                  <h3 id="progress-heading">Loading your review progress…</h3>
-                  <p id="progress-description">Checking the papers assigned to your account.</p>
-                  <div class="pt-progress-legend">
-                    <span><i class="pt-legend-dot not-started"></i>Not started <strong id="count-not-started">0</strong></span>
-                    <span><i class="pt-legend-dot in-progress"></i>In progress <strong id="count-in-progress">0</strong></span>
-                    <span><i class="pt-legend-dot completed"></i>Completed <strong id="count-completed">0</strong></span>
-                  </div>
+              </div>
+              <p id="progress-description" class="pt-progress-caption" aria-live="polite">
+                Checking your assignments…
+              </p>
+            </section>
+            <section class="pt-dashboard-panel pt-recent">
+              <div class="pt-panel-heading">
+                <h2>Recent bookmarks</h2>
+                <a href="saved-papers.html">View all <span data-icon="arrow"></span></a>
+              </div>
+              <div id="recent-papers-list" class="pt-data-list">
+                <p class="pt-loading-state">Loading bookmarks…</p>
+              </div>
+            </section>
+            <section class="pt-dashboard-panel pt-collections">
+              <div class="pt-panel-heading">
+                <div class="pt-switch" role="group" aria-label="Show collection">
+                  <button type="button" aria-pressed="true" aria-controls="projects-list">Projects</button>
+                  <button type="button" aria-pressed="false" aria-controls="topics-list">Topics</button>
                 </div>
+                <a id="collection-link" href="projects.html">View all <span data-icon="arrow"></span></a>
               </div>
-              <div class="pt-panel-footnote" id="progress-footnote"><span class="pt-info-mark">i</span><span id="progress-footnote-text">Progress is calculated from your own assignment statuses.</span></div>
-            </article>
-
-            <!-- This list shows the papers assigned to the currently logged-in member. -->
-            <article class="pt-dashboard-panel pt-assignments-panel">
-              <div class="pt-panel-heading">
-                <div><p class="pt-panel-eyebrow">WHAT NEEDS YOUR ATTENTION</p><h2>Your review queue</h2></div>
-                <a class="pt-coming-label pt-view-all-link" href="assignments.html">VIEW ALL ↗</a>
+              <div id="projects-list" class="pt-data-list">
+                <p class="pt-loading-state">Loading projects…</p>
               </div>
-              <div class="pt-data-list" id="assignments-list">
-                <div class="pt-loading-state">Loading your assignments…</div>
+              <div id="topics-list" class="pt-data-list" hidden>
+                <p class="pt-loading-state">Loading topics…</p>
               </div>
-            </article>
-
-            <!-- This list displays the latest papers bookmarked by the current user. -->
-            <article class="pt-dashboard-panel pt-recent-panel">
-              <div class="pt-panel-heading">
-                <div><p class="pt-panel-eyebrow">YOUR READING LIST</p><h2>Recently bookmarked papers</h2></div>
-                <a class="pt-coming-label pt-view-all-link" href="saved-papers.html">VIEW ALL ↗</a>
-              </div>
-              <div class="pt-data-list" id="recent-papers-list">
-                <div class="pt-loading-state">Loading your bookmarked papers…</div>
-              </div>
-            </article>
+            </section>
           </div>
-
-          <div class="pt-dashboard-side-column">
-
-            <!-- These projects are limited to projects where the current user is a member. -->
-            <article class="pt-dashboard-panel pt-projects-panel">
-              <div class="pt-panel-heading">
-                <div><p class="pt-panel-eyebrow">WORKING TOGETHER</p><h2>Your projects</h2></div>
-                <a class="pt-view-all-link" href="projects.html">View all →</a>
-              </div>
-              <div class="pt-data-list" id="projects-list">
-                <div class="pt-loading-state">Loading your projects…</div>
-              </div>
-            </article>
-
-            <!-- Research topics belong to the signed-in user. -->
-            <article class="pt-dashboard-panel pt-topics-panel">
-              <div class="pt-panel-heading">
-                <div><p class="pt-panel-eyebrow">AREAS OF INTEREST</p><h2>Research topics</h2></div>
-                <a class="pt-view-all-link" href="research-topics.html">View all →</a>
-              </div>
-              <div class="pt-data-list" id="topics-list">
-                <div class="pt-loading-state">Loading research topics…</div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <footer class="pt-dashboard-footer">
-          <span>PaperTrail <i>·</i> Research, thoughtfully organised.</span>
-          <a href="index.html">Visit public homepage ↗</a>
-        </footer>
-      </main>
+        </main>
+      </div>
     </div>
-  </div>
-
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/api.js"></script>
-  <script src="assets/js/profile-picture.js"></script>
-  <script src="assets/js/dashboard.js"></script>
-</body>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/profile-picture.js"></script>
+    <script src="assets/js/feature-page.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+  </body>
 </html>

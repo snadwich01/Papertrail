@@ -51,14 +51,16 @@ function formatTopicPaperMeta(paper) {
 
 async function loadTopicDetails() {
   if (!Number.isInteger(topicId) || topicId <= 0) {
-    throw new Error("This topic link is missing a valid topic ID. Return to Research topics and open a topic again.");
+    throw new Error(
+      "This topic link is missing a valid topic ID. Return to Research topics and open a topic again."
+    );
   }
 
   currentTopic = await PaperTrailAPI.get(`/research-topics/${topicId}`);
   topicTitle.textContent = currentTopic.topic_name;
-  topicDescription.textContent = "Academic papers connected to this research area.";
+  topicDescription.textContent = "Private research topic";
   topicPaperCount.textContent = currentTopic.paper_count ?? 0;
-  setTopicDetailStatus(topicDetailStatus, "Topic details loaded.", "success");
+  setTopicDetailStatus(topicDetailStatus, "");
 }
 
 function renderTopicPaper(paper) {
@@ -83,7 +85,7 @@ function renderTopicPaper(paper) {
         read.target = "_blank";
         read.rel = "noopener noreferrer";
         read.className = "pt-project-open-link";
-        read.textContent = "Read paper ↗";
+        read.textContent = "Read paper";
         actions.appendChild(read);
       }
     } catch {}
@@ -114,16 +116,18 @@ async function loadTopicPapers() {
     topicPaperList.replaceChildren();
 
     if (!currentTopicPapers.length) {
-      topicPaperList.appendChild(topicDetailEmpty(
-        "No papers connected yet.",
-        "Search the PaperTrail library above and add the first academic paper to this topic."
-      ));
+      topicPaperList.appendChild(
+        topicDetailEmpty(
+          "No papers connected yet.",
+          "Search the PaperTrail library above and add the first academic paper to this topic."
+        )
+      );
       setTopicDetailStatus(topicPapersStatus, "This topic does not have any associated papers yet.");
       return;
     }
 
-    currentTopicPapers.forEach(paper => topicPaperList.appendChild(renderTopicPaper(paper)));
-    setTopicDetailStatus(topicPapersStatus, "Associated academic papers loaded.", "success");
+    currentTopicPapers.forEach((paper) => topicPaperList.appendChild(renderTopicPaper(paper)));
+    setTopicDetailStatus(topicPapersStatus, "");
   } catch (error) {
     topicPapersCount.textContent = "Unavailable";
     topicPaperList.replaceChildren(topicDetailEmpty("Associated papers could not load.", error.message));
@@ -137,7 +141,11 @@ async function removePaperFromTopic(paperId, button) {
 
   try {
     await PaperTrailAPI.delete(`/research-topics/${topicId}/papers/${paperId}`);
-    setTopicDetailStatus(topicPapersStatus, "The paper was removed from this topic. The paper itself has not been deleted.", "success");
+    setTopicDetailStatus(
+      topicPapersStatus,
+      "The paper was removed from this topic. The paper itself has not been deleted.",
+      "success"
+    );
     await loadTopicPapers();
     await loadTopicDetails();
   } catch (error) {
@@ -184,7 +192,7 @@ function renderSearchResult(paper) {
   return card;
 }
 
-topicSearchForm.addEventListener("submit", async event => {
+topicSearchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const query = topicSearchInput.value.trim();
 
@@ -197,22 +205,31 @@ topicSearchForm.addEventListener("submit", async event => {
   topicSearchButton.disabled = true;
   topicSearchButton.textContent = "Searching…";
   topicSearchResults.replaceChildren();
-  setTopicDetailStatus(topicSearchStatus, "Searching the PaperTrail library by keyword, title, DOI and author…");
+  setTopicDetailStatus(
+    topicSearchStatus,
+    "Searching the PaperTrail library by keyword, title, DOI and author…"
+  );
 
   try {
     const result = await PaperTrailAPI.get(`/papers/local-search?q=${encodeURIComponent(query)}&limit=20`);
-    const alreadyConnected = new Set(currentTopicPapers.map(paper => Number(paper.paper_id)));
-    const matches = (result.papers || []).filter(paper => !alreadyConnected.has(Number(paper.paper_id)));
+    const alreadyConnected = new Set(currentTopicPapers.map((paper) => Number(paper.paper_id)));
+    const matches = (result.papers || []).filter((paper) => !alreadyConnected.has(Number(paper.paper_id)));
 
     if (!matches.length) {
-      topicSearchResults.appendChild(topicDetailEmpty(
-        "No new matching papers found.",
-        "Try fewer or different keywords, a DOI or an author name. Matching is case-insensitive, and papers already connected to this topic are not shown."
-      ));
+      topicSearchResults.appendChild(
+        topicDetailEmpty(
+          "No new matching papers found.",
+          "Try fewer or different keywords, a DOI or an author name. Matching is case-insensitive, and papers already connected to this topic are not shown."
+        )
+      );
       setTopicDetailStatus(topicSearchStatus, "No additional matching papers were found.");
     } else {
-      matches.forEach(paper => topicSearchResults.appendChild(renderSearchResult(paper)));
-      setTopicDetailStatus(topicSearchStatus, `${matches.length} matching paper(s) found in your PaperTrail database.`, "success");
+      matches.forEach((paper) => topicSearchResults.appendChild(renderSearchResult(paper)));
+      setTopicDetailStatus(
+        topicSearchStatus,
+        `${matches.length} ${matches.length === 1 ? "match" : "matches"}`,
+        "success"
+      );
     }
   } catch (error) {
     setTopicDetailStatus(topicSearchStatus, error.message, "error");
@@ -230,10 +247,12 @@ async function startTopicDetails() {
     topicTitle.textContent = "Topic unavailable";
     topicDescription.textContent = error.message;
     setTopicDetailStatus(topicDetailStatus, error.message, "error");
-    topicPaperList.replaceChildren(topicDetailEmpty(
-      "This topic could not be loaded.",
-      "Return to your topic library and open the topic again."
-    ));
+    topicPaperList.replaceChildren(
+      topicDetailEmpty(
+        "This topic could not be loaded.",
+        "Return to your topic library and open the topic again."
+      )
+    );
   }
 }
 

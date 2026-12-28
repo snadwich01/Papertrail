@@ -17,20 +17,20 @@ function setLoginLoading(isLoading) {
 }
 
 async function checkApiStatus() {
-  apiStatusText.textContent = "Checking PaperTrail API…";
+  apiStatusText.textContent = "Checking connection…";
   apiStatusDot.classList.remove("online", "offline");
 
   try {
     const result = await PaperTrailAPI.get("/test-db");
     if (result.message && result.message.toLowerCase().includes("successful")) {
-      apiStatusText.textContent = "PaperTrail API and database are connected";
+      apiStatusText.textContent = "Connected to PaperTrail";
       apiStatusDot.classList.add("online");
     } else {
-      apiStatusText.textContent = "API responded, but database connection needs attention";
+      apiStatusText.textContent = "Database connection unavailable";
       apiStatusDot.classList.add("offline");
     }
   } catch (error) {
-    apiStatusText.textContent = "API unavailable — start the backend";
+    apiStatusText.textContent = "Unable to reach PaperTrail";
     apiStatusDot.classList.add("offline");
   }
 }

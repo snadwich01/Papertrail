@@ -1,429 +1,354 @@
-/* This file loads the signed-in account and real dashboard data from FastAPI. */
-const dashboardToken = localStorage.getItem("papertrail_access_token");
+/* Each section uses the existing signed-in APIs and can finish loading independently. */
+const dashboardElement = (id) => document.getElementById(id);
 
-/* Send visitors without a login token back to the login page. */
-if (!dashboardToken) {
-  window.location.href = "login.html";
-}
-
-/* Find a dashboard element by its ID. */
-function dashboardElement(id) {
-  return document.getElementById(id);
-}
-
-/* Put a value into a dashboard statistic card. */
-function setDashboardText(id, value) {
-  const element = dashboardElement(id);
-  if (element) {
-    element.textContent = value;
-  }
-}
-
-/* Remove the saved login information when the session is no longer valid. */
-function clearDashboardLogin() {
-  localStorage.removeItem("papertrail_access_token");
-  localStorage.removeItem("papertrail_user_id");
-  localStorage.removeItem("papertrail_full_name");
-}
-
-/* Format a database date so it is easier to read. */
-function formatDashboardDate(value) {
-  if (!value) {
-    return "";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric"
-  });
-}
-
-/* Create a safe text element without inserting database text as HTML. */
-function createDashboardText(tagName, className, value) {
-  const element = document.createElement(tagName);
+function dashboardText(tag, value, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = value;
   element.className = className;
-  element.textContent = value || "";
   return element;
 }
 
-/* Show a helpful message when a list has no records or cannot be loaded. */
-function showDashboardMessage(containerId, title, description, isError = false) {
-  const container = dashboardElement(containerId);
-  container.replaceChildren();
-
-  const emptyState = document.createElement("div");
-  emptyState.className = isError ? "pt-data-empty error" : "pt-data-empty";
-
-  const icon = createDashboardText("span", "pt-data-empty-icon", isError ? "!" : "✳");
-  const heading = createDashboardText("strong", "", title);
-  const message = createDashboardText("span", "", description);
-
-  emptyState.append(icon, heading, message);
-  container.appendChild(emptyState);
+function emptyList(list, message, linkText, href) {
+  const empty = dashboardText("div", "", "pt-data-empty");
+  const link = dashboardText("a", linkText);
+  link.href = href;
+  empty.append(dashboardText("p", message), link);
+  list.append(empty);
 }
 
-/* Create the icon, title and description shared by dashboard list rows. */
-function createDashboardRow(iconText, iconColour, title, description) {
-  const row = document.createElement("div");
+// Database content always goes through textContent. Only local page links are used.
+function dashboardRow(list, icon, title, description, href) {
+  const row = document.createElement("a");
   row.className = "pt-data-row";
-
-  const icon = createDashboardText("span", `pt-row-icon ${iconColour || ""}`, iconText);
-  const content = document.createElement("div");
-  content.className = "pt-row-content";
-  content.appendChild(createDashboardText("strong", "pt-row-title", title));
-  content.appendChild(createDashboardText("span", "pt-row-meta", description));
-
-  row.append(icon, content);
-  return { row, content };
+  row.href = href;
+  const text = document.createElement("div");
+  text.append(dashboardText("strong", title), dashboardText("small", description));
+  row.append(PaperTrailUI.iconBox(icon), text);
+  const arrow = document.createElement("span");
+  arrow.innerHTML = PaperTrailUI.icon("right");
+  row.append(arrow);
+  list.append(row);
 }
 
-/* Display the user's most recently bookmarked academic papers. */
-function renderSavedPapers(papers) {
-  const container = dashboardElement("recent-papers-list");
-  container.replaceChildren();
-
-  if (!papers.length) {
-    showDashboardMessage(
-      "recent-papers-list",
-      "Your reading list is empty.",
-      "When you bookmark an academic paper, it will appear here."
-    );
-    return;
-  }
-
-  papers.slice(0, 4).forEach((paper) => {
-    const details = [];
-    if (paper.publication_year) {
-      details.push(String(paper.publication_year));
-    }
-    const savedDate = formatDashboardDate(paper.saved_at);
-    if (savedDate) {
-      details.push(`Saved ${savedDate}`);
-    }
-    if (paper.doi) {
-      details.push(`DOI: ${paper.doi}`);
-    }
-
-    const { row } = createDashboardRow(
-      "P",
-      "",
+function renderBookmarks(list, papers) {
+  if (!papers.length)
+    return emptyList(list, "Bookmark a paper to keep it here.", "Discover papers", "discover-papers.html");
+  for (const paper of papers.slice(0, 4)) {
+    const date = new Date(paper.saved_at);
+    const saved =
+      paper.saved_at && !Number.isNaN(date.getTime())
+        ? "Saved " + date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+        : "";
+    const meta = [paper.publication_year, paper.publication_type?.replaceAll("-", " "), saved];
+    dashboardRow(
+      list,
+      "saved",
       paper.title,
-      details.join(" · ") || "Saved in your personal library"
+      meta.filter(Boolean).join(" · "),
+      `saved-papers.html#paper-${encodeURIComponent(paper.paper_id)}`
     );
-    container.appendChild(row);
-  });
+  }
 }
 
-/* Display the projects where the logged-in user is a member or owner. */
-function renderProjects(projects) {
-  const container = dashboardElement("projects-list");
-  container.replaceChildren();
-
-  if (!projects.length) {
-    showDashboardMessage(
-      "projects-list",
-      "No projects yet.",
-      "When you create a project or join a team, it will appear here."
+function renderProjects(list, projects) {
+  if (!projects.length)
+    return emptyList(
+      list,
+      "Start a project to share papers with a team.",
+      "New project",
+      "projects.html?new=1"
     );
-    return;
-  }
-
-  projects.slice(0, 4).forEach((project) => {
-    const { row, content } = createDashboardRow(
-      "⌂",
-      "terracotta",
+  for (const project of projects.slice(0, 4)) {
+    const owner =
+      project.your_role === "owner"
+        ? "You own this project"
+        : "Owner · " + (project.owner_name || "Project team");
+    dashboardRow(
+      list,
+      "project",
       project.project_name,
-      `Owner: ${project.owner_name || "Not available"}`
+      owner,
+      `project-details.html?id=${encodeURIComponent(project.project_id)}`
     );
-
-    if (project.description) {
-      content.appendChild(createDashboardText("span", "pt-row-description", project.description));
-    }
-
-    const role = createDashboardText(
-      "span",
-      `pt-role-pill ${project.your_role === "owner" ? "owner" : ""}`,
-      project.your_role || "member"
-    );
-    const side = document.createElement("div");
-    side.className = "pt-row-side";
-    side.appendChild(role);
-
-    const openLink = document.createElement("a");
-    openLink.className = "pt-view-all-link";
-    openLink.href = `project-details.html?id=${encodeURIComponent(project.project_id)}`;
-    openLink.textContent = "Open";
-    side.appendChild(openLink);
-
-    row.appendChild(side);
-    container.appendChild(row);
-  });
+  }
 }
 
-/* Display research topics owned by the signed-in user. */
-function renderResearchTopics(topics) {
-  const container = dashboardElement("topics-list");
-  container.replaceChildren();
-
-  if (!topics.length) {
-    showDashboardMessage(
-      "topics-list",
-      "No research topics yet.",
-      "Research topics will appear here when they are added to PaperTrail."
+function renderTopics(list, topics) {
+  if (!topics.length)
+    return emptyList(
+      list,
+      "Group your papers into private topics.",
+      "New topic",
+      "research-topics.html?new=1"
     );
-    return;
-  }
-
-  topics.slice(0, 5).forEach((topic) => {
-    const { row } = createDashboardRow(
-      "#",
-      "sand",
+  for (const topic of topics.slice(0, 4)) {
+    const count = Number(topic.paper_count) || 0;
+    dashboardRow(
+      list,
+      "topic",
       topic.topic_name,
-      `${topic.paper_count || 0} ${Number(topic.paper_count) === 1 ? "paper" : "papers"} connected`
+      `${count} ${count === 1 ? "paper" : "papers"}`,
+      `topic-details.html?id=${encodeURIComponent(topic.topic_id)}`
     );
-
-    const openLink = document.createElement("a");
-    openLink.className = "pt-view-all-link";
-    openLink.href = `topic-details.html?id=${encodeURIComponent(topic.topic_id)}`;
-    openLink.textContent = "Open";
-    const side = document.createElement("div");
-    side.className = "pt-row-side";
-    side.appendChild(openLink);
-    row.appendChild(side);
-
-    container.appendChild(row);
-  });
-}
-
-/* Display the papers assigned to the currently logged-in member. */
-function renderAssignments(assignments) {
-  const container = dashboardElement("assignments-list");
-  container.replaceChildren();
-
-  if (!assignments.length) {
-    showDashboardMessage(
-      "assignments-list",
-      "No papers assigned to you.",
-      "When a project owner assigns you a paper, it will appear in this review queue."
-    );
-    return;
   }
-
-  assignments.slice(0, 5).forEach((assignment) => {
-    const details = [assignment.project_name || "Research project"];
-    if (assignment.publication_year) {
-      details.push(String(assignment.publication_year));
-    }
-
-    const { row } = createDashboardRow(
-      "R",
-      "terracotta",
-      assignment.title,
-      details.join(" · ")
-    );
-
-    const statusText = assignment.status || "not started";
-    const statusClass = statusText.toLowerCase().replace(/\s+/g, "-");
-    const badge = createDashboardText(
-      "span",
-      `pt-status-pill ${statusClass}`,
-      statusText
-    );
-    const side = document.createElement("div");
-    side.className = "pt-row-side";
-    side.appendChild(badge);
-    row.appendChild(side);
-    container.appendChild(row);
-  });
 }
 
-/* Calculate the circular progress ring from the member's assignment statuses. */
-function renderReviewProgress(assignments) {
-  const total = assignments.length;
-  const completed = assignments.filter(item => item.status === "completed").length;
-  const inProgress = assignments.filter(item => item.status === "in progress").length;
-  const notStarted = total - completed - inProgress;
-  const percentage = total ? Math.round((completed / total) * 100) : 0;
+// The circle counts all of my assignments, even when the queue is filtered.
+const reviewLabels = { completed: "Completed", "in progress": "In progress", "not started": "Not started" };
+const reviewList = dashboardElement("assignments-list");
+const reviewRing = dashboardElement("progress-ring");
+const reviewChoices = document.querySelectorAll("[data-review]");
+const reviewPageSize = 4;
+let myReviews = [];
+let reviewFilter = "open";
+let reviewPage = 0;
+let savingReview = false;
 
-  const completedDegrees = total ? (completed / total) * 360 : 0;
-  const inProgressEndDegrees = total
-    ? ((completed + inProgress) / total) * 360
-    : 0;
+function reviewMessage(message, failed = false) {
+  const feedback = dashboardElement("queue-message");
+  feedback.textContent = message;
+  feedback.classList.toggle("failed", failed);
+}
 
-  const ring = dashboardElement("progress-ring");
-  ring.style.background = total
-    ? `conic-gradient(var(--pt-sage) 0deg ${completedDegrees}deg, var(--pt-terracotta) ${completedDegrees}deg ${inProgressEndDegrees}deg, #e7d6c5 ${inProgressEndDegrees}deg 360deg)`
-    : "conic-gradient(#e7d6c5 0deg 360deg)";
+function updateRing() {
+  const total = myReviews.length;
+  const completed = myReviews.filter((item) => item.status === "completed").length;
+  const ongoing = myReviews.filter((item) => item.status === "in progress").length;
+  const left = total - completed;
+  const percent = total ? Math.round((100 * completed) / total) : 0;
+  reviewRing.style.setProperty("--done", (total ? (100 * completed) / total : 0) + "%");
+  reviewRing.style.setProperty("--started", (total ? (100 * (completed + ongoing)) / total : 0) + "%");
+  reviewRing.setAttribute("aria-label", `${percent}% complete. Show ${left} unfinished reviews`);
+  dashboardElement("progress-percent").textContent = percent + "%";
+  dashboardElement("progress-left").textContent = total ? (left ? `${left} left` : "All done") : "0 left";
+  dashboardElement("count-completed").textContent = completed;
+  dashboardElement("count-in-progress").textContent = ongoing;
+  dashboardElement("count-not-started").textContent = left - ongoing;
+  dashboardElement("progress-description").textContent = total
+    ? `${completed} of ${total} ${total === 1 ? "review" : "reviews"} complete`
+    : "No reviews assigned yet";
+}
 
-  ring.setAttribute(
+function createReviewRow(item) {
+  const row = dashboardText("article", "", "pt-review-item");
+  const link = dashboardText("a", "", "pt-review-info");
+  link.href = `assignments.html#assignment-${encodeURIComponent(item.assignment_id)}`;
+  link.title = item.title;
+  const text = document.createElement("div");
+  text.append(dashboardText("strong", item.title), dashboardText("small", item.project_name));
+  link.append(PaperTrailUI.iconBox("paper"), text);
+
+  // Keep the dropdown separate from the link so changing status never navigates away.
+  const picker = dashboardText("div", "", "pt-review-picker " + item.status.replaceAll(" ", "-"));
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", `Review status for ${item.title} in ${item.project_name}`);
+  select.dataset.reviewId = item.assignment_id;
+  for (const status of ["not started", "in progress", "completed"]) {
+    select.add(new Option(reviewLabels[status], status));
+  }
+  select.value = item.status;
+  select.addEventListener("change", () => saveReview(item, select));
+  const chevron = document.createElement("span");
+  chevron.innerHTML = PaperTrailUI.icon("down");
+  picker.append(select, chevron);
+  row.append(link, picker);
+  return row;
+}
+
+function showReviewPage() {
+  const open = reviewFilter === "open";
+  const visible = open
+    ? [
+        ...myReviews.filter((item) => item.status === "in progress"),
+        ...myReviews.filter((item) => item.status === "not started")
+      ]
+    : myReviews.filter((item) => item.status === reviewFilter);
+  const title = open ? "Review queue" : reviewLabels[reviewFilter];
+  dashboardElement("queue-title").textContent = title;
+  dashboardElement("queue-total").textContent = visible.length;
+  const link = dashboardElement("queue-link");
+  link.href = "assignments.html?status=" + encodeURIComponent(reviewFilter);
+  link.setAttribute(
     "aria-label",
-    `Review progress: ${percentage} percent completed, ${completed} completed, ${inProgress} in progress, ${notStarted} not started`
+    open ? "View all unfinished reviews" : `View all reviews with status ${title}`
   );
-
-  setDashboardText("progress-percent", `${percentage}%`);
-  setDashboardText("count-not-started", notStarted);
-  setDashboardText("count-in-progress", inProgress);
-  setDashboardText("count-completed", completed);
-
-  if (!total) {
-    setDashboardText("progress-heading", "No assigned papers yet.");
-    setDashboardText(
-      "progress-description",
-      "When a project owner assigns you a paper, your review progress will appear here."
-    );
-    setDashboardText("progress-footnote-text", "Progress will be calculated from your own assignment statuses.");
-    return;
+  reviewRing.setAttribute("aria-pressed", String(open));
+  dashboardElement("queue-open").hidden = open;
+  dashboardElement("all-assignments").hidden = !open;
+  for (const button of reviewChoices) {
+    button.setAttribute("aria-pressed", String(reviewFilter === button.dataset.review));
   }
 
-  setDashboardText(
-    "progress-heading",
-    completed === total
-      ? "All your reviews are complete. Nice work!"
-      : `${completed} of ${total} reviews completed.`
-  );
-  setDashboardText(
-    "progress-description",
-    `${inProgress} in progress · ${notStarted} not started · ${completed} completed.`
-  );
-  setDashboardText(
-    "progress-footnote-text",
-    `Based on ${total} paper ${total === 1 ? "assignment" : "assignments"} linked to your account.`
-  );
-}
-
-/* Load the real dashboard lists without letting one failed section break the others. */
-async function loadDashboardData() {
-  const results = await Promise.allSettled([
-    PaperTrailAPI.get("/papers/bookmarks"),
-    PaperTrailAPI.get("/projects/"),
-    PaperTrailAPI.get("/assignments/my"),
-    PaperTrailAPI.get("/research-topics/")
-  ]);
-
-  const [savedResult, projectsResult, assignmentsResult, topicsResult] = results;
-
-  if (savedResult.status === "fulfilled") {
-    const papers = savedResult.value.papers || [];
-    setDashboardText("stat-saved-papers", savedResult.value.total_bookmarks ?? papers.length);
-    renderSavedPapers(papers);
+  // The last item may have moved out of the filter after a successful update.
+  reviewPage = Math.min(reviewPage, Math.max(0, Math.ceil(visible.length / reviewPageSize) - 1));
+  const start = reviewPage * reviewPageSize;
+  const end = Math.min(start + reviewPageSize, visible.length);
+  dashboardElement("queue-paging").hidden = visible.length <= reviewPageSize;
+  dashboardElement("queue-prev").disabled = reviewPage === 0;
+  dashboardElement("queue-next").disabled = end === visible.length;
+  dashboardElement("queue-range").textContent = visible.length
+    ? `${start + 1}–${end} of ${visible.length}`
+    : "";
+  reviewList.replaceChildren();
+  if (!myReviews.length) {
+    emptyList(reviewList, "Papers assigned to you will appear here.", "Browse projects", "projects.html");
+  } else if (!visible.length) {
+    if (open) emptyList(reviewList, "All your reviews are complete.", "View assignments", "assignments.html");
+    else reviewList.append(dashboardText("p", "No reviews with this status.", "pt-loading-state"));
   } else {
-    setDashboardText("stat-saved-papers", "—");
-    showDashboardMessage("recent-papers-list", "Bookmarks could not load.", savedResult.reason.message, true);
-  }
-
-  if (projectsResult.status === "fulfilled") {
-    const projects = projectsResult.value.projects || [];
-    setDashboardText("stat-projects", projectsResult.value.total_projects ?? projects.length);
-    renderProjects(projects);
-  } else {
-    setDashboardText("stat-projects", "—");
-    showDashboardMessage("projects-list", "Projects could not load.", projectsResult.reason.message, true);
-  }
-
-  if (assignmentsResult.status === "fulfilled") {
-    const assignments = assignmentsResult.value.assignments || [];
-    setDashboardText("stat-assigned-papers", assignmentsResult.value.total_assignments ?? assignments.length);
-    renderAssignments(assignments);
-    renderReviewProgress(assignments);
-  } else {
-    setDashboardText("stat-assigned-papers", "—");
-    showDashboardMessage("assignments-list", "Assignments could not load.", assignmentsResult.reason.message, true);
-    setDashboardText("progress-heading", "Review progress could not load.");
-    setDashboardText("progress-description", assignmentsResult.reason.message);
-    setDashboardText("progress-percent", "—");
-    setDashboardText("count-not-started", "—");
-    setDashboardText("count-in-progress", "—");
-    setDashboardText("count-completed", "—");
-  }
-
-  if (topicsResult.status === "fulfilled") {
-    const topics = topicsResult.value.topics || [];
-    setDashboardText("stat-topics", topicsResult.value.total_topics ?? topics.length);
-    renderResearchTopics(topics);
-  } else {
-    setDashboardText("stat-topics", "—");
-    showDashboardMessage("topics-list", "Research topics could not load.", topicsResult.reason.message, true);
+    for (const item of visible.slice(start, end)) reviewList.append(createReviewRow(item));
   }
 }
 
-/* Show the signed-in user's name and initials in the dashboard. */
-async function loadDashboardAccount() {
+function lockReviews(busy) {
+  reviewList.setAttribute("aria-busy", String(busy));
+  for (const control of document.querySelectorAll(
+    ".pt-review-picker select, [data-review], #progress-ring, #queue-open"
+  )) {
+    control.disabled = busy || !myReviews.length;
+  }
+}
+
+async function saveReview(item, select) {
+  if (savingReview || item.status === select.value) return;
+  const position = Array.from(reviewList.querySelectorAll("select")).indexOf(select);
+  savingReview = true;
+  lockReviews(true);
+  dashboardElement("queue-prev").disabled = dashboardElement("queue-next").disabled = true;
+  reviewMessage("Saving…");
   try {
-    const user = await PaperTrailAPI.get("/users/me");
-    const fullName = user.full_name || "PaperTrail member";
-    const firstName = fullName.trim().split(/\s+/)[0];
-    const initials = fullName
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map(part => part.charAt(0).toUpperCase())
-      .join("");
-
-    setDashboardText("welcome-heading", `Welcome back, ${firstName}.`);
-    setDashboardText("sidebar-name", fullName);
-    setDashboardText("sidebar-email", user.email);
-    setDashboardText("topbar-name", fullName);
-    setDashboardText("account-email", user.email);
-    setDashboardText("sidebar-avatar", initials || "P");
-    setDashboardText("topbar-avatar", initials || "P");
-    PaperTrailProfile.init(user);
-
-    await loadDashboardData();
+    // Use the same verified update as Assignments. Only change the counts after it succeeds.
+    const result = await PaperTrailAPI.put(`/assignments/${item.assignment_id}/status`, {
+      status: select.value
+    });
+    item.status = result.status;
+    updateRing();
+    reviewMessage("Status saved.");
   } catch (error) {
-    /* An invalid or expired token must be removed before sending the user to login. */
-    clearDashboardLogin();
-    window.location.href = "login.html";
+    reviewMessage(error.message + " Your previous status is shown.", true);
+  } finally {
+    savingReview = false;
+    showReviewPage();
+    lockReviews(false);
+    const pickers = Array.from(reviewList.querySelectorAll("select"));
+    const next =
+      pickers.find((field) => field.dataset.reviewId === String(item.assignment_id)) ||
+      pickers[Math.min(position, pickers.length - 1)] ||
+      reviewRing;
+    if (document.activeElement === document.body) next.focus({ preventScroll: true });
   }
 }
 
-/* Display today's date in the top navigation bar. */
-const currentDate = dashboardElement("current-date");
-if (currentDate) {
-  currentDate.textContent = new Intl.DateTimeFormat(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric"
-  }).format(new Date());
+function chooseReviews(filter) {
+  reviewFilter = filter;
+  reviewPage = 0;
+  reviewMessage("");
+  showReviewPage();
 }
 
-/* Open and close the sidebar on smaller screens. */
-const dashboardBody = document.body;
-const menuButton = dashboardElement("pt-menu-button");
-const closeButton = dashboardElement("pt-sidebar-close");
-const sidebarBackdrop = dashboardElement("pt-sidebar-backdrop");
-
-function closeDashboardSidebar() {
-  dashboardBody.classList.remove("pt-sidebar-open");
-  menuButton.setAttribute("aria-expanded", "false");
+reviewRing.addEventListener("click", () => chooseReviews("open"));
+dashboardElement("queue-open").addEventListener("click", () => {
+  chooseReviews("open");
+  reviewRing.focus({ preventScroll: true });
+});
+for (const button of reviewChoices) {
+  button.addEventListener("click", () => chooseReviews(button.dataset.review));
+}
+for (const [id, step] of [
+  ["queue-prev", -1],
+  ["queue-next", 1]
+]) {
+  dashboardElement(id).addEventListener("click", () => {
+    reviewPage += step;
+    reviewMessage("");
+    showReviewPage();
+    reviewList.querySelector("a")?.focus({ preventScroll: true });
+  });
 }
 
-menuButton.addEventListener("click", () => {
-  const isOpen = dashboardBody.classList.toggle("pt-sidebar-open");
-  menuButton.setAttribute("aria-expanded", String(isOpen));
+function renderAssignments(list, assignments) {
+  myReviews = assignments;
+  updateRing();
+  showReviewPage();
+  lockReviews(false);
+}
+
+async function loadSection(endpoint, key, statId, listId, display) {
+  const list = dashboardElement(listId);
+  list.setAttribute("aria-busy", "true");
+  try {
+    const data = await PaperTrailAPI.get(endpoint);
+    const items = data[key] || [];
+    dashboardElement(statId).textContent = items.length;
+    list.replaceChildren();
+    display(list, items);
+  } catch (error) {
+    list.replaceChildren();
+    const retry = dashboardText("button", "Try again");
+    retry.type = "button";
+    retry.onclick = () => {
+      retry.disabled = true;
+      loadSection(endpoint, key, statId, listId, display);
+    };
+    const empty = dashboardText("div", "", "pt-data-empty");
+    empty.append(dashboardText("p", error.message), retry);
+    list.append(empty);
+    if (key === "assignments") {
+      lockReviews(true);
+      dashboardElement("queue-paging").hidden = true;
+      dashboardElement("progress-description").textContent = "Progress unavailable";
+    }
+  } finally {
+    list.removeAttribute("aria-busy");
+  }
+}
+
+const switches = document.querySelectorAll(".pt-switch button");
+for (const button of switches) {
+  button.addEventListener("click", () => {
+    for (const tab of switches) {
+      tab.setAttribute("aria-pressed", String(tab === button));
+      dashboardElement(tab.getAttribute("aria-controls")).hidden = tab !== button;
+    }
+    dashboardElement("collection-link").href =
+      button === switches[0] ? "projects.html" : "research-topics.html";
+  });
+}
+
+const today = new Date();
+dashboardElement("current-date").textContent = today.toLocaleDateString("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+});
+featureAccountReady.then((user) => {
+  if (!user) return;
+  const name = user.full_name?.trim().split(/\s+/)[0];
+  if (name) dashboardElement("welcome-name").append(", ", dashboardText("em", name));
+  loadSection("/papers/bookmarks", "papers", "stat-saved-papers", "recent-papers-list", renderBookmarks);
+  loadSection("/research-topics/", "topics", "stat-topics", "topics-list", renderTopics);
+  loadSection("/projects/", "projects", "stat-projects", "projects-list", renderProjects);
+  loadSection(
+    "/assignments/my",
+    "assignments",
+    "stat-assigned-papers",
+    "assignments-list",
+    renderAssignments
+  );
 });
 
-closeButton.addEventListener("click", closeDashboardSidebar);
-sidebarBackdrop.addEventListener("click", closeDashboardSidebar);
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeDashboardSidebar();
+// Refresh personal review data when the browser restores this page from history.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && !savingReview) {
+    lockReviews(true);
+    reviewMessage("");
+    loadSection(
+      "/assignments/my",
+      "assignments",
+      "stat-assigned-papers",
+      "assignments-list",
+      renderAssignments
+    );
   }
 });
-
-/* Sign out by removing the saved token and returning to the public homepage. */
-dashboardElement("logout-button").addEventListener("click", () => {
-  clearDashboardLogin();
-  window.location.href = "index.html";
-});
-
-/* Load private dashboard information only after confirming a login token exists. */
-if (dashboardToken) {
-  loadDashboardAccount();
-}

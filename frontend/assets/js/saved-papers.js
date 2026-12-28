@@ -52,7 +52,7 @@ function createSavedPublicationLink(url) {
     link.href = parsedUrl.href;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "Read publication ↗";
+    link.textContent = "Read publication";
     return link;
   } catch {
     return null;
@@ -68,6 +68,11 @@ function showSavedEmptyState(title, description) {
     createSavedText("h3", "", title),
     createSavedText("p", "", description)
   );
+  if (!savedPapers.length) {
+    const link = createSavedText("a", "pt-secondary-button", "Discover papers");
+    link.href = "discover-papers.html";
+    empty.append(link);
+  }
   savedPaperResults.replaceChildren(empty);
 }
 
@@ -75,6 +80,7 @@ function showSavedEmptyState(title, description) {
 function createSavedPaperCard(paper) {
   const card = document.createElement("article");
   card.className = "pt-paper-result-card";
+  card.id = `paper-${paper.paper_id}`;
 
   const top = document.createElement("div");
   top.className = "pt-paper-result-top";
@@ -95,10 +101,11 @@ function createSavedPaperCard(paper) {
     meta.push(`Saved ${savedDate}`);
   }
 
-  details.appendChild(createSavedText("p", "pt-paper-result-authors", meta.join(" · ") || "Saved in your personal library."));
+  details.appendChild(
+    createSavedText("p", "pt-paper-result-authors", meta.join(" · ") || "Saved in your personal library.")
+  );
 
-  const type = createSavedText("span", "pt-paper-type", "BOOKMARKED");
-  top.append(details, type);
+  top.append(PaperTrailUI.iconBox("saved"), details);
   card.appendChild(top);
 
   if (paper.doi) {
@@ -110,31 +117,33 @@ function createSavedPaperCard(paper) {
 
   const publicationLink = createSavedPublicationLink(paper.original_link);
   if (publicationLink) {
-    actions.appendChild(publicationLink);
+    publicationLink.textContent = "Read";
+    actions.append(paperActionIcon(publicationLink, "paper"));
   }
 
-  // Open the private note editor for this saved paper.
-  const noteLink = document.createElement("a");
-  noteLink.href = `personal-notes.html?paper_id=${encodeURIComponent(paper.paper_id)}`;
-  noteLink.textContent = "Open personal note →";
-  actions.appendChild(noteLink);
-  actions.appendChild(citationButton(paper));
+  actions.append(savedPaperActions(paper));
 
   const removeButton = createSavedText("button", "pt-remove-bookmark-button", "Remove bookmark");
   removeButton.type = "button";
 
   /* Remove only the current user's bookmark; the shared academic paper stays in the database. */
   removeButton.addEventListener("click", async () => {
+    if (removeButton.dataset.confirm !== "yes") {
+      removeButton.dataset.confirm = "yes";
+      removeButton.textContent = "Confirm removal";
+      return;
+    }
     removeButton.disabled = true;
     removeButton.textContent = "Removing…";
 
     try {
       await PaperTrailAPI.delete(`/papers/${paper.paper_id}/bookmark`);
-      savedPapers = savedPapers.filter(item => item.paper_id !== paper.paper_id);
+      savedPapers = savedPapers.filter((item) => item.paper_id !== paper.paper_id);
       renderSavedPapers();
       savedPaperStatus.textContent = "Bookmark removed. The academic paper remains in PaperTrail.";
       savedPaperStatus.className = "pt-search-status success";
     } catch (error) {
+      delete removeButton.dataset.confirm;
       removeButton.disabled = false;
       removeButton.textContent = "Remove bookmark";
       savedPaperStatus.textContent = error.message;
@@ -142,6 +151,12 @@ function createSavedPaperCard(paper) {
     }
   });
 
+  removeButton.addEventListener("blur", () => {
+    if (!removeButton.disabled) {
+      removeButton.textContent = "Remove bookmark";
+      delete removeButton.dataset.confirm;
+    }
+  });
   actions.appendChild(removeButton);
   card.appendChild(actions);
   return card;
@@ -151,17 +166,21 @@ function createSavedPaperCard(paper) {
 function renderSavedPapers() {
   const filter = savedPaperFilter.value.trim().toLowerCase();
   const filteredPapers = savedPapers.filter((paper) => {
-    const searchableText = [
-      paper.title,
-      paper.doi,
-      paper.publication_year,
-      paper.publication_type
-    ].join(" ").toLowerCase();
+    const searchableText = [paper.title, paper.doi, paper.publication_year, paper.publication_type]
+      .join(" ")
+      .toLowerCase();
 
     return searchableText.includes(filter);
   });
 
-  savedPaperCount.textContent = savedPapers.length;
+  const sort = document.getElementById("sort-bookmarks").value;
+  // The API returns newest first. Sorting a filtered copy preserves that order.
+  if (sort === "old") filteredPapers.reverse();
+  if (sort === "year") filteredPapers.sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0));
+  if (sort === "title") filteredPapers.sort((a, b) => a.title.localeCompare(b.title));
+  const total = savedPapers.length;
+  const noun = total === 1 ? "paper" : "papers";
+  savedPaperCount.textContent = filter ? `${filteredPapers.length} of ${total} ${noun}` : `${total} ${noun}`;
 
   if (!savedPapers.length) {
     showSavedEmptyState(
@@ -197,7 +216,8 @@ async function loadSavedPapers() {
     savedPapers = result.papers || [];
     renderSavedPapers();
 
-    savedPaperStatus.textContent = `${result.total_bookmarks ?? savedPapers.length} papers saved in your personal library.`;
+    savedPaperStatus.textContent = "";
+    PaperTrailUI.revealLinkedRow();
     savedPaperStatus.className = "pt-search-status";
   } catch (error) {
     showSavedEmptyState("Your bookmarked papers could not load.", error.message);
@@ -205,12 +225,13 @@ async function loadSavedPapers() {
     savedPaperStatus.className = "pt-search-status error";
   } finally {
     refreshSavedPapersButton.disabled = false;
-    refreshSavedPapersButton.textContent = "Refresh list";
+    refreshSavedPapersButton.textContent = "Refresh";
   }
 }
 
 /* Filter the bookmarked papers already loaded from the database. */
 savedPaperFilter.addEventListener("input", renderSavedPapers);
+document.getElementById("sort-bookmarks").addEventListener("change", renderSavedPapers);
 
 /* Reload the user's bookmarks when the refresh button is clicked. */
 refreshSavedPapersButton.addEventListener("click", loadSavedPapers);

@@ -55,13 +55,16 @@ function canManageProject() {
 
 async function loadProjectDetails() {
   if (!Number.isInteger(projectId) || projectId <= 0) {
-    throw new Error("This project link is missing a valid project ID. Return to All projects and open a project again.");
+    throw new Error(
+      "This project link is missing a valid project ID. Return to All projects and open a project again."
+    );
   }
 
   currentProject = await PaperTrailAPI.get(`/projects/${projectId}`);
 
   detailTitle.textContent = currentProject.project_name;
-  detailDescription.textContent = currentProject.description || "No description has been added to this project yet.";
+  detailDescription.textContent =
+    currentProject.description || "No description has been added to this project yet.";
   detailRole.textContent = currentProject.your_role === "owner" ? "Project owner" : "Project member";
   detailOwner.textContent = `Owner: ${currentProject.owner_name || "Not available"}`;
 
@@ -70,7 +73,7 @@ async function loadProjectDetails() {
 
   const assignmentLink = document.getElementById("project-assignments-link");
   assignmentLink.href = `assignments.html?project_id=${encodeURIComponent(projectId)}`;
-  assignmentLink.textContent = canManageProject() ? "Assign papers & track progress →" : "My assignments →";
+  assignmentLink.textContent = canManageProject() ? "Manage assignments" : "My assignments";
 
   if (canManageProject()) {
     addMemberForm.hidden = false;
@@ -80,11 +83,7 @@ async function loadProjectDetails() {
     paperSearchForm.hidden = true;
   }
 
-  setDetailStatus(detailStatusElement(), "Project details loaded.", "success");
-}
-
-function detailStatusElement() {
-  return detailStatus;
+  setDetailStatus(detailStatus, "");
 }
 
 function formatProjectDate(value) {
@@ -105,16 +104,24 @@ function renderMember(member) {
   info.className = "pt-project-member-info";
   info.append(
     detailText("strong", "", member.full_name || "PaperTrail member"),
-    detailText("small", "", member.role === "owner" ? "Project owner" : `Joined ${formatProjectDate(member.joined_at) || "this project"}`)
+    detailText(
+      "small",
+      "",
+      member.role === "owner"
+        ? "Project owner"
+        : `Joined ${formatProjectDate(member.joined_at) || "this project"}`
+    )
   );
 
   const right = document.createElement("div");
   right.className = "pt-project-member-actions";
-  right.appendChild(detailText(
-    "span",
-    `pt-role-pill ${member.role === "owner" ? "owner" : ""}`,
-    member.role === "owner" ? "Owner" : "Member"
-  ));
+  right.appendChild(
+    detailText(
+      "span",
+      `pt-role-pill ${member.role === "owner" ? "owner" : ""}`,
+      member.role === "owner" ? "Owner" : "Member"
+    )
+  );
 
   if (canManageProject() && member.role !== "owner") {
     const remove = detailText("button", "pt-comment-action-button danger", "Remove");
@@ -143,14 +150,19 @@ async function loadMembers() {
     memberList.replaceChildren();
 
     if (!currentMembers.length) {
-      memberList.appendChild(detailEmpty("No members found.", "The project owner should appear in the project member list."));
+      memberList.appendChild(
+        detailEmpty("No members found.", "The project owner should appear in the project member list.")
+      );
       return;
     }
 
-    currentMembers.forEach(member => memberList.appendChild(renderMember(member)));
-    setDetailStatus(memberStatus, canManageProject()
-      ? "You can add registered users or remove members from this project."
-      : "You can view the people collaborating on this project.");
+    currentMembers.forEach((member) => memberList.appendChild(renderMember(member)));
+    setDetailStatus(
+      memberStatus,
+      canManageProject()
+        ? "You can add registered users or remove members from this project."
+        : "You can view the people collaborating on this project."
+    );
   } catch (error) {
     memberCount.textContent = "Unavailable";
     memberList.replaceChildren(detailEmpty("Members could not load.", error.message));
@@ -164,7 +176,11 @@ async function removeProjectMember(memberUserId, button) {
 
   try {
     const result = await PaperTrailAPI.delete(`/projects/${projectId}/members/${memberUserId}`);
-    setDetailStatus(memberStatus, `Member removed. ${result.deleted_assignments || 0} assignment(s) linked to this member were also removed.`, "success");
+    setDetailStatus(
+      memberStatus,
+      `Member removed. ${result.deleted_assignments || 0} assignment(s) linked to this member were also removed.`,
+      "success"
+    );
     await loadMembers();
     await loadProjectProgress();
   } catch (error) {
@@ -175,7 +191,7 @@ async function removeProjectMember(memberUserId, button) {
   }
 }
 
-addMemberForm.addEventListener("submit", async event => {
+addMemberForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const email = memberEmailInput.value.trim().toLowerCase();
@@ -220,7 +236,7 @@ function renderPaper(paper) {
   const comments = document.createElement("a");
   comments.className = "pt-project-open-link";
   comments.href = `project-comments.html?project_id=${encodeURIComponent(projectId)}&paper_id=${encodeURIComponent(paper.paper_id)}`;
-  comments.textContent = "Open discussion →";
+  comments.innerHTML = PaperTrailUI.icon("comment") + "Discuss";
   actions.appendChild(comments);
 
   if (paper.original_link) {
@@ -232,13 +248,17 @@ function renderPaper(paper) {
         read.target = "_blank";
         read.rel = "noopener noreferrer";
         read.className = "pt-project-paper-read-link";
-        read.textContent = "Read paper ↗";
+        read.textContent = "Read paper";
         actions.appendChild(read);
       }
     } catch {}
   }
 
   if (canManageProject()) {
+    const assign = document.createElement("a");
+    assign.href = `assignments.html?project_id=${encodeURIComponent(projectId)}&paper_id=${encodeURIComponent(paper.paper_id)}`;
+    assign.innerHTML = PaperTrailUI.icon("assignment") + "Assign";
+    actions.append(assign);
     const remove = detailText("button", "pt-comment-action-button danger", "Remove from project");
     remove.type = "button";
     remove.addEventListener("click", () => {
@@ -265,17 +285,19 @@ async function loadPapers() {
     paperList.replaceChildren();
 
     if (!currentPapers.length) {
-      paperList.appendChild(detailEmpty(
-        "No papers in this project yet.",
-        canManageProject()
-          ? "Search the PaperTrail catalogue above and add a paper to this shared workspace."
-          : "The project owner can add academic papers to this shared workspace."
-      ));
+      paperList.appendChild(
+        detailEmpty(
+          "No papers in this project yet.",
+          canManageProject()
+            ? "Search the PaperTrail catalogue above and add a paper to this shared workspace."
+            : "The project owner can add academic papers to this shared workspace."
+        )
+      );
       return;
     }
 
-    currentPapers.forEach(paper => paperList.appendChild(renderPaper(paper)));
-    setDetailStatus(paperStatus, "Shared papers loaded.");
+    currentPapers.forEach((paper) => paperList.appendChild(renderPaper(paper)));
+    setDetailStatus(paperStatus, "");
   } catch (error) {
     paperCount.textContent = "Unavailable";
     paperList.replaceChildren(detailEmpty("Project papers could not load.", error.message));
@@ -289,7 +311,11 @@ async function removeProjectPaper(paperId, button) {
 
   try {
     const result = await PaperTrailAPI.delete(`/projects/${projectId}/papers/${paperId}`);
-    setDetailStatus(paperStatus, `Paper removed from this project. ${result.deleted_assignments || 0} related assignment(s) were also removed.`, "success");
+    setDetailStatus(
+      paperStatus,
+      `Paper removed from this project. ${result.deleted_assignments || 0} related assignment(s) were also removed.`,
+      "success"
+    );
     await loadPapers();
     await loadProjectProgress();
   } catch (error) {
@@ -336,7 +362,7 @@ function renderLocalPaperResult(paper) {
   return card;
 }
 
-paperSearchForm.addEventListener("submit", async event => {
+paperSearchForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const query = paperSearchInput.value.trim();
@@ -352,19 +378,25 @@ paperSearchForm.addEventListener("submit", async event => {
 
   try {
     const result = await PaperTrailAPI.get(`/papers/local-search?q=${encodeURIComponent(query)}&limit=12`);
-    const papers = (result.papers || []).filter(paper =>
-      !currentPapers.some(existing => Number(existing.paper_id) === Number(paper.paper_id))
+    const papers = (result.papers || []).filter(
+      (paper) => !currentPapers.some((existing) => Number(existing.paper_id) === Number(paper.paper_id))
     );
 
     if (!papers.length) {
-      paperSearchResults.replaceChildren(detailEmpty(
-        "No new matching papers.",
-        "Try another title, DOI or author. Papers already in this project are hidden from these results."
-      ));
+      paperSearchResults.replaceChildren(
+        detailEmpty(
+          "No new matching papers.",
+          "Try another title, DOI or author. Papers already in this project are hidden from these results."
+        )
+      );
       setDetailStatus(paperSearchStatus, "No additional matching papers were found.");
     } else {
-      papers.forEach(paper => paperSearchResults.appendChild(renderLocalPaperResult(paper)));
-      setDetailStatus(paperSearchStatus, `${papers.length} matching paper(s) found in the PaperTrail database.`, "success");
+      papers.forEach((paper) => paperSearchResults.appendChild(renderLocalPaperResult(paper)));
+      setDetailStatus(
+        paperSearchStatus,
+        `${papers.length} matching paper(s) found in the PaperTrail database.`,
+        "success"
+      );
     }
   } catch (error) {
     setDetailStatus(paperSearchStatus, error.message, "error");
@@ -382,9 +414,24 @@ async function startProjectDetails() {
     detailTitle.textContent = "Project unavailable";
     detailDescription.textContent = error.message;
     setDetailStatus(detailStatus, error.message, "error");
-    memberList.replaceChildren(detailEmpty("Project could not load.", "Return to All projects and try again."));
-    paperList.replaceChildren(detailEmpty("Project could not load.", "Return to All projects and try again."));
+    memberList.replaceChildren(
+      detailEmpty("Project could not load.", "Return to All projects and try again.")
+    );
+    paperList.replaceChildren(
+      detailEmpty("Project could not load.", "Return to All projects and try again.")
+    );
   }
 }
 
 startProjectDetails();
+
+// Switching sections keeps the selected project and any unfinished forms in place.
+const sectionButtons = document.querySelectorAll(".pt-section-buttons button");
+for (const button of sectionButtons) {
+  button.addEventListener("click", () => {
+    for (const item of sectionButtons) {
+      item.setAttribute("aria-pressed", String(item === button));
+      document.getElementById(item.getAttribute("aria-controls")).hidden = item !== button;
+    }
+  });
+}

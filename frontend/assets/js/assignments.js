@@ -1,5 +1,5 @@
 /* Connect personal review progress and owner assignment management to FastAPI. */
-const byId = id => document.getElementById(id);
+const byId = (id) => document.getElementById(id);
 const projectPicker = byId("assign-project");
 const paperPicker = byId("assign-paper");
 const memberPicker = byId("assign-member");
@@ -31,17 +31,25 @@ function fillPicker(select, label, items, idKey, titleKey) {
   select.replaceChildren(new Option(label, ""));
   for (const item of items) select.add(new Option(item[titleKey], item[idKey]));
 }
-function statusLabel(value) { return labels[states.indexOf(value)] || value; }
+function statusLabel(value) {
+  return labels[states.indexOf(value)] || value;
+}
 
 // Show the member's own assignments with a status dropdown and notes shortcut.
 function renderMyAssignments() {
   byId("my-total").textContent = myAssignments.length;
-  byId("my-in-progress").textContent = myAssignments.filter(item => item.status === "in progress").length;
-  byId("my-completed").textContent = myAssignments.filter(item => item.status === "completed").length;
+  byId("my-in-progress").textContent = myAssignments.filter((item) => item.status === "in progress").length;
+  byId("my-completed").textContent = myAssignments.filter((item) => item.status === "completed").length;
   const list = byId("my-list");
   list.replaceChildren();
-  for (const item of myAssignments) {
+  const filter = byId("status-filter").value;
+  const visible = myAssignments.filter((item) => {
+    if (filter === "open") return item.status !== "completed";
+    return !filter || item.status === filter;
+  });
+  for (const item of visible) {
     const row = assignmentText("article", "", "pt-stage7-row");
+    row.id = `assignment-${item.assignment_id}`;
     const info = document.createElement("div");
     info.append(assignmentText("h3", item.title), assignmentText("p", item.project_name));
     const noteLink = assignmentText("a", "Open personal note →");
@@ -57,12 +65,16 @@ function renderMyAssignments() {
       const previous = item.status;
       select.disabled = true;
       pendingUpdates++;
+      byId("status-filter").disabled = true;
       byId("refresh-my").disabled = true;
       try {
-        const result = await PaperTrailAPI.put(`/assignments/${item.assignment_id}/status`, {status: select.value});
+        const result = await PaperTrailAPI.put(`/assignments/${item.assignment_id}/status`, {
+          status: select.value
+        });
         item.status = result.status;
-        byId("my-in-progress").textContent = myAssignments.filter(a => a.status === "in progress").length;
-        byId("my-completed").textContent = myAssignments.filter(a => a.status === "completed").length;
+
+        byId("my-in-progress").textContent = myAssignments.filter((a) => a.status === "in progress").length;
+        byId("my-completed").textContent = myAssignments.filter((a) => a.status === "completed").length;
         assignmentMessage("my-status", "Review status saved.");
         if (!teamBusy && Number(projectPicker.value) === Number(item.project_id)) await loadTeamProgress();
       } catch (error) {
@@ -71,13 +83,27 @@ function renderMyAssignments() {
       } finally {
         select.disabled = false;
         pendingUpdates--;
+        if (pendingUpdates === 0) {
+          byId("status-filter").disabled = false;
+          if (filter) {
+            const message = byId("my-status").textContent;
+            const failed = byId("my-status").classList.contains("error");
+            renderMyAssignments();
+            assignmentMessage("my-status", message, failed);
+          }
+        }
         byId("refresh-my").disabled = pendingUpdates > 0;
       }
     });
     row.append(info, select);
     list.append(row);
   }
-  assignmentMessage("my-status", myAssignments.length ? "Change a status using its dropdown. Changes are saved immediately." : "No assigned papers yet. Your project owner can assign a paper to you.");
+  if (!visible.length && myAssignments.length)
+    list.append(assignmentText("p", "No reviews match this status.", "pt-search-status"));
+  assignmentMessage(
+    "my-status",
+    myAssignments.length ? "Status changes save automatically." : "No papers assigned to you yet."
+  );
 }
 
 // Reload only this account's personal review queue.
@@ -89,22 +115,28 @@ async function loadMyAssignments() {
     const result = await PaperTrailAPI.get("/assignments/my");
     myAssignments = result.assignments;
     renderMyAssignments();
-  } catch (error) { assignmentMessage("my-status", error.message, true); }
-  finally { myLoading = false; byId("refresh-my").disabled = pendingUpdates > 0; }
+  } catch (error) {
+    assignmentMessage("my-status", error.message, true);
+  } finally {
+    myLoading = false;
+    byId("refresh-my").disabled = pendingUpdates > 0;
+  }
 }
 
 // Calculate progress from real assignment statuses and show each member's review rows.
 function renderTeamProgress() {
   const total = teamAssignments.length;
-  const completed = teamAssignments.filter(item => item.status === "completed").length;
-  const inProgress = teamAssignments.filter(item => item.status === "in progress").length;
-  const percent = total ? Math.round(completed / total * 100) : 0;
+  const completed = teamAssignments.filter((item) => item.status === "completed").length;
+  const inProgress = teamAssignments.filter((item) => item.status === "in progress").length;
+  const percent = total ? Math.round((completed / total) * 100) : 0;
   byId("team-percent").textContent = `${percent}%`;
-  byId("team-summary").textContent = `${completed} of ${total} reviews completed · ${inProgress} in progress · ${total - completed - inProgress} not started`;
+  byId("team-summary").textContent =
+    `${completed} of ${total} reviews completed · ${inProgress} in progress · ${total - completed - inProgress} not started`;
   byId("team-progress").setAttribute("aria-label", byId("team-summary").textContent);
-  const first = total ? completed / total * 100 : 0;
-  const second = total ? (completed + inProgress) / total * 100 : 0;
-  byId("team-ring").style.background = `conic-gradient(var(--pt-sage) 0% ${first}%, var(--pt-terracotta) ${first}% ${second}%, #e7d6c5 ${second}% 100%)`;
+  const first = total ? (completed / total) * 100 : 0;
+  const second = total ? ((completed + inProgress) / total) * 100 : 0;
+  byId("team-ring").style.background =
+    `conic-gradient(var(--pt-sage) 0% ${first}%, var(--pt-terracotta) ${first}% ${second}%, #e7d6c5 ${second}% 100%)`;
   const list = byId("team-list");
   list.replaceChildren();
   if (!total) list.append(assignmentText("p", "No assignments in this project yet.", "pt-search-status"));
@@ -112,7 +144,10 @@ function renderTeamProgress() {
     const row = assignmentText("article", "", "pt-stage7-row");
     const info = document.createElement("div");
     info.append(assignmentText("h3", item.title), assignmentText("p", `Assigned to ${item.member_name}`));
-    row.append(info, assignmentText("span", statusLabel(item.status), `pt-status-pill ${item.status.replace(/ /g,"-")}`));
+    row.append(
+      info,
+      assignmentText("span", statusLabel(item.status), `pt-status-pill ${item.status.replace(/ /g, "-")}`)
+    );
     list.append(row);
   }
 }
@@ -135,9 +170,14 @@ async function fetchTeamProgress() {
 async function loadTeamProgress() {
   if (teamBusy || !projectPicker.value) return;
   lockTeam(true);
-  try { await fetchTeamProgress(); assignmentMessage("owner-status", "Team progress refreshed."); }
-  catch (error) { assignmentMessage("owner-status", error.message, true); }
-  finally { lockTeam(false); }
+  try {
+    await fetchTeamProgress();
+    assignmentMessage("owner-status", "Team progress refreshed.");
+  } catch (error) {
+    assignmentMessage("owner-status", error.message, true);
+  } finally {
+    lockTeam(false);
+  }
 }
 
 // Load only papers and members already connected to the selected project.
@@ -146,18 +186,36 @@ async function chooseAssignmentProject() {
   byId("team-panel").hidden = true;
   fillPicker(paperPicker, "Choose a paper", [], "paper_id", "title");
   fillPicker(memberPicker, "Choose a member", [], "user_id", "full_name");
-  if (!projectPicker.value) { assignmentMessage("owner-status", "Choose a project to manage its assignments."); return; }
+  if (!projectPicker.value) {
+    assignmentMessage("owner-status", "Choose a project to manage its assignments.");
+    return;
+  }
   lockTeam(true);
   try {
     const id = projectPicker.value;
-    const [papers, members] = await Promise.all([PaperTrailAPI.get(`/projects/${id}/papers`), PaperTrailAPI.get(`/projects/${id}/members`)]);
+    const [papers, members] = await Promise.all([
+      PaperTrailAPI.get(`/projects/${id}/papers`),
+      PaperTrailAPI.get(`/projects/${id}/members`)
+    ]);
     fillPicker(paperPicker, "Choose a paper", papers.papers, "paper_id", "title");
     fillPicker(memberPicker, "Choose a member", members.members, "user_id", "full_name");
+    const requestedPaper = new URLSearchParams(location.search).get("paper_id");
+    if (id === requestedProject && papers.papers.some((p) => String(p.paper_id) === requestedPaper)) {
+      paperPicker.value = requestedPaper;
+    }
     assignForm.hidden = false;
     await fetchTeamProgress();
-    assignmentMessage("owner-status", papers.papers.length ? "Choose a project paper and a member to assign it." : "Add a paper to this project from the Projects page first.");
-  } catch (error) { assignmentMessage("owner-status", error.message, true); }
-  finally { lockTeam(false); }
+    assignmentMessage(
+      "owner-status",
+      papers.papers.length
+        ? "Choose a project paper and a member to assign it."
+        : "Add a paper to this project from the Projects page first."
+    );
+  } catch (error) {
+    assignmentMessage("owner-status", error.message, true);
+  } finally {
+    lockTeam(false);
+  }
 }
 projectPicker.addEventListener("change", chooseAssignmentProject);
 paperPicker.addEventListener("change", () => lockTeam(false));
@@ -166,33 +224,59 @@ byId("refresh-team").addEventListener("click", loadTeamProgress);
 byId("refresh-my").addEventListener("click", loadMyAssignments);
 
 // Insert the assignment through the existing endpoint, then refresh real counts.
-assignForm.addEventListener("submit", async event => {
+assignForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (teamBusy || assignSubmit.disabled || !projectPicker.value) return;
   lockTeam(true);
   try {
-    await PaperTrailAPI.post("/assignments/", {project_id: Number(projectPicker.value), paper_id: Number(paperPicker.value), assigned_to: Number(memberPicker.value)});
+    await PaperTrailAPI.post("/assignments/", {
+      project_id: Number(projectPicker.value),
+      paper_id: Number(paperPicker.value),
+      assigned_to: Number(memberPicker.value)
+    });
     await fetchTeamProgress();
     assignmentMessage("owner-status", "Paper assigned successfully.");
     await loadMyAssignments();
-  } catch (error) { assignmentMessage("owner-status", error.message, true); }
-  finally { lockTeam(false); }
+  } catch (error) {
+    assignmentMessage("owner-status", error.message, true);
+  } finally {
+    lockTeam(false);
+  }
 });
 
 // Verify the account, load their queue, and offer owner controls only if applicable.
 async function startAssignments() {
-  if (!await featureAccountReady) return;
+  if (!(await featureAccountReady)) return;
   await loadMyAssignments();
+  PaperTrailUI.revealLinkedRow();
   try {
     const result = await PaperTrailAPI.get("/projects/");
-    ownProjects = result.projects.filter(project => project.your_role === "owner");
+    ownProjects = result.projects.filter((project) => project.your_role === "owner");
     if (!ownProjects.length) return;
     byId("owner-panel").hidden = false;
+    byId("owner-link").hidden = false;
+    if (ownProjects.some((p) => String(p.project_id) === requestedProject)) {
+      byId("owner-panel").scrollIntoView({ block: "start" });
+    }
     fillPicker(projectPicker, "Choose a project", ownProjects, "project_id", "project_name");
     projectPicker.disabled = false;
-    if (requestedProject && ownProjects.some(p => String(p.project_id) === requestedProject)) projectPicker.value = requestedProject;
+    if (requestedProject && ownProjects.some((p) => String(p.project_id) === requestedProject))
+      projectPicker.value = requestedProject;
     else if (ownProjects.length === 1) projectPicker.value = String(ownProjects[0].project_id);
     await chooseAssignmentProject();
-  } catch (error) { assignmentMessage("owner-unavailable", "Owner tools could not load: " + error.message, true); }
+  } catch (error) {
+    assignmentMessage("owner-unavailable", "Owner tools could not load: " + error.message, true);
+  }
 }
+// Preserve the filter chosen on the Overview page.
+const statusFilter = byId("status-filter");
+const startingStatus = new URLSearchParams(location.search).get("status");
+if (["open", ...states].includes(startingStatus)) statusFilter.value = startingStatus;
+statusFilter.addEventListener("change", () => {
+  const url = new URL(location.href);
+  if (statusFilter.value) url.searchParams.set("status", statusFilter.value);
+  else url.searchParams.delete("status");
+  history.replaceState(null, "", url);
+  renderMyAssignments();
+});
 startAssignments();

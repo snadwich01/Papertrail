@@ -59,22 +59,13 @@ function addSelectPlaceholder(select, label) {
   select.appendChild(option);
 }
 
-/* Load the logged-in user's ID so the page can show edit/delete controls only on their comments. */
-async function loadCurrentUserId() {
-  const user = await PaperTrailAPI.get("/users/me");
-  currentUserId = Number(user.user_id);
-}
-
 /* Load projects where this account is the owner or a registered member. */
 async function loadCommentProjects() {
   try {
     const result = await PaperTrailAPI.get("/projects/");
     const projects = result.projects || [];
 
-    addSelectPlaceholder(
-      projectSelect,
-      projects.length ? "Choose a research project…" : "No projects found"
-    );
+    addSelectPlaceholder(projectSelect, projects.length ? "Choose a research project…" : "No projects found");
 
     projects.forEach((project) => {
       const option = document.createElement("option");
@@ -84,7 +75,10 @@ async function loadCommentProjects() {
     });
 
     if (!projects.length) {
-      setCommentStatus("You do not belong to a project yet. Create a project or ask an owner to add you.", "error");
+      setCommentStatus(
+        "You do not belong to a project yet. Create a project or ask an owner to add you.",
+        "error"
+      );
       showCommentEmptyState(
         "No research projects yet.",
         "Once you belong to a project, its shared papers and discussions will appear here."
@@ -96,7 +90,10 @@ async function loadCommentProjects() {
   } catch (error) {
     addSelectPlaceholder(projectSelect, "Could not load projects");
     setCommentStatus(error.message, "error");
-    showCommentEmptyState("Projects could not load.", "Check that FastAPI is running, then refresh the page.");
+    showCommentEmptyState(
+      "Projects could not load.",
+      "Check that FastAPI is running, then refresh the page."
+    );
   }
 }
 
@@ -123,10 +120,7 @@ async function loadProjectPapers() {
     if (thisLoad !== projectLoadVersion) return;
 
     const papers = result.papers || [];
-    addSelectPlaceholder(
-      paperSelect,
-      papers.length ? "Choose a paper…" : "No papers in this project"
-    );
+    addSelectPlaceholder(paperSelect, papers.length ? "Choose a paper…" : "No papers in this project");
 
     papers.forEach((paper) => {
       const option = document.createElement("option");
@@ -136,8 +130,14 @@ async function loadProjectPapers() {
     });
 
     if (!papers.length) {
-      setCommentStatus("This project does not have any papers yet. The project owner needs to add a paper first.", "error");
-      showCommentEmptyState("No shared papers yet.", "Add an academic paper to this project before starting a discussion.");
+      setCommentStatus(
+        "This project does not have any papers yet. The project owner needs to add a paper first.",
+        "error"
+      );
+      showCommentEmptyState(
+        "No shared papers yet.",
+        "Add an academic paper to this project before starting a discussion."
+      );
       return;
     }
 
@@ -235,7 +235,10 @@ async function loadProjectComments() {
     commentSubmit.disabled = true;
     currentComments = [];
     commentCount.textContent = "Choose a paper";
-    showCommentEmptyState("Choose a paper.", "Select a project and one of its papers to open the discussion.");
+    showCommentEmptyState(
+      "Choose a paper.",
+      "Select a project and one of its papers to open the discussion."
+    );
     return;
   }
 
@@ -367,7 +370,9 @@ paperSelect.addEventListener("change", loadProjectComments);
 /* Start by verifying the account, then loading its projects. */
 async function startProjectCommentsPage() {
   try {
-    await loadCurrentUserId();
+    const user = await featureAccountReady;
+    if (!user) return;
+    currentUserId = Number(user.user_id);
     await loadCommentProjects();
 
     // If a user opened comments from a project paper, preselect that project and paper.
@@ -376,16 +381,18 @@ async function startProjectCommentsPage() {
     const requestedPaperId = params.get("paper_id");
 
     if (requestedProjectId) {
-      const matchingProject = Array.from(projectSelect.options)
-        .find(option => option.value === requestedProjectId);
+      const matchingProject = Array.from(projectSelect.options).find(
+        (option) => option.value === requestedProjectId
+      );
 
       if (matchingProject) {
         projectSelect.value = requestedProjectId;
         await loadProjectPapers();
 
         if (requestedPaperId) {
-          const matchingPaper = Array.from(paperSelect.options)
-            .find(option => option.value === requestedPaperId);
+          const matchingPaper = Array.from(paperSelect.options).find(
+            (option) => option.value === requestedPaperId
+          );
 
           if (matchingPaper) {
             paperSelect.value = requestedPaperId;
@@ -396,7 +403,10 @@ async function startProjectCommentsPage() {
     }
   } catch (error) {
     setCommentStatus(error.message, "error");
-    showCommentEmptyState("Your account could not be verified.", "Please sign in again and reopen Project comments.");
+    showCommentEmptyState(
+      "Your account could not be verified.",
+      "Please sign in again and reopen Project comments."
+    );
   }
 }
 
