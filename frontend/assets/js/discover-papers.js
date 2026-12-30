@@ -211,9 +211,6 @@ const pagination = document.getElementById("pagination");
 const pageLinks = document.getElementById("paper-pages");
 const pageMessage = document.getElementById("page-message");
 const resultsHeading = document.getElementById("results-heading");
-// Keep loading and error messages visible at the new scroll position.
-pageMessage.classList.add("pt-search-status");
-resultsHeading.after(pageMessage);
 const filterFields = {
   author: "filter-author",
   year_from: "filter-from",
@@ -355,17 +352,6 @@ function setSearchBusy(busy) {
   paperSearchButton.querySelector(".pt-button-label").textContent = busy ? "Searching…" : "Search papers";
   paperSearchResults.setAttribute("aria-busy", String(busy));
   pageLinks.setAttribute("aria-busy", String(busy));
-  if (!busy) {
-    paperResultsCount.hidden = false;
-    paperSearchResults.style.visibility = "";
-  }
-}
-
-function scrollToResults() {
-  const bar = document.querySelector(".pt-dashboard-topbar");
-  const top = window.scrollY + resultsHeading.getBoundingClientRect().top - bar.offsetHeight - 16;
-  resultsHeading.focus({ preventScroll: true });
-  window.scrollTo({ top, behavior: "instant" });
 }
 
 async function loadPage(search, page, historyMode = "push", scroll = false) {
@@ -383,10 +369,6 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
   pageMessage.classList.remove("error");
   if (paging) {
     pageMessage.textContent = `Loading page ${page}…`;
-    // Preserve the list height while the new page loads.
-    paperResultsCount.hidden = true;
-    paperSearchResults.style.visibility = "hidden";
-    scrollToResults();
   } else {
     setPaperSearchStatus(local ? "Searching the PaperTrail catalogue…" : "Searching Crossref…");
   }
@@ -412,9 +394,8 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
       history.pushState(null, "", url);
     else history.replaceState(null, "", url);
     if (scroll) {
-      requestAnimationFrame(() => {
-        if (request === requestNumber) scrollToResults();
-      });
+      resultsHeading.focus({ preventScroll: true });
+      resultsHeading.scrollIntoView({ block: "start", behavior: "instant" });
     }
   } catch (error) {
     if (request !== requestNumber) return;
@@ -431,7 +412,7 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
   }
 }
 
-function startSearch(page = 1, mode = "push", scroll = false) {
+function startSearch(page = 1, mode = "push") {
   const search = searchFromForm();
   if (
     search.get("source") !== "local" &&
@@ -445,7 +426,7 @@ function startSearch(page = 1, mode = "push", scroll = false) {
   // Clamp a shared or edited URL to the backend's supported range.
   const limit = Number(search.get("limit"));
   const maxPage = search.get("source") === "local" ? Math.floor(2147483647 / limit) + 1 : 10000 / limit;
-  loadPage(search, Math.min(page, maxPage), mode, scroll);
+  loadPage(search, Math.min(page, maxPage), mode, page > 1);
 }
 
 paperSearchForm.addEventListener("submit", (event) => {
@@ -513,7 +494,6 @@ updateFilters();
 function restoreSearch() {
   ++requestNumber;
   setSearchBusy(false);
-  pageMessage.textContent = "";
   currentSearch = null;
   resultsHeading.hidden = true;
   pagination.hidden = true;
@@ -531,7 +511,7 @@ function restoreSearch() {
   }
   const requested = Number(params.get("page"));
   const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
-  if (paperSearchForm.reportValidity()) startSearch(page, "replace", params.has("page"));
+  if (paperSearchForm.reportValidity()) startSearch(page, "replace");
 }
 
 featureAccountReady.then(async (user) => {
