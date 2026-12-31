@@ -3,6 +3,17 @@
 // The compact response omits titles and metadata. An unavailable list must
 // never prevent the user from searching or bookmarking a paper.
 const bookmarkIds = new Map();
+const bookmarkRows = [];
+function confirmRemoval(title, remove) {
+  const dialog = document.getElementById("remove-template").content.firstElementChild.cloneNode(true);
+  dialog.querySelector("#remove-title").textContent = title;
+  document.body.append(dialog);
+  dialog.onclose = () => {
+    dialog.remove();
+    if (dialog.returnValue === "remove") remove();
+  };
+  dialog.showModal();
+}
 let bookmarkLookup;
 function doiKey(value) {
   return (
@@ -16,9 +27,12 @@ async function loadBookmarkIds() {
   try {
     const data = await PaperTrailAPI.get("/papers/bookmarks?keys_only=true");
     for (const item of data.papers) {
+      // A local save or removal made while this request was pending wins.
+      if (bookmarkIds.has("id:" + item.paper_id)) continue;
       bookmarkIds.set("id:" + item.paper_id, item.paper_id);
       if (item.doi) bookmarkIds.set(doiKey(item.doi), item.paper_id);
     }
+    for (const refresh of bookmarkRows) refresh();
   } catch {
     // The bookmark endpoint also checks whether a paper is already saved.
   }
@@ -138,40 +152,72 @@ function createSearchResultCard(paper) {
     actions.append(paperActionIcon(publicationLink, "paper"));
   }
 
-  const saveButton = createPaperText("button", "pt-save-paper-button", "＋ Bookmark paper");
+  const saveButton = createPaperText("button", "pt-save-paper-button", "");
   saveButton.type = "button";
   const key = paper.paper_id
     ? "id:" + paper.paper_id
     : doiKey(paper.doi) || JSON.stringify([paper.title, paper.authors, paper.publication_year]);
-  saveButton.setAttribute("aria-label", "Bookmark " + paper.title);
-  let saved = false;
-  function markSaved(id) {
-    if (saved) return;
-    saved = true;
-    savedId = id;
-    saveButton.setAttribute("aria-label", "Bookmarked · " + paper.title);
-    actions.insertBefore(savedPaperActions({ ...paper, paper_id: id }, open), saveButton);
-    bookmarkIds.set(key, id);
-    bookmarkIds.set("id:" + id, id);
-    if (paper.doi) bookmarkIds.set(doiKey(paper.doi), id);
-    saveButton.textContent = "Bookmarked";
-    saveButton.insertAdjacentHTML("afterbegin", PaperTrailUI.icon("saved"));
-    saveButton.classList.add("saved");
-    saveButton.disabled = true;
-  }
-
   actions.append(saveButton);
-  if (bookmarkIds.has(key)) markSaved(bookmarkIds.get(key));
-  else {
-    saveButton.textContent = "Bookmark";
+  function paintBookmark() {
+    savedId = bookmarkIds.get(key) || null;
+    saveButton.disabled = false;
+    saveButton.classList.toggle("saved", Boolean(savedId));
+    saveButton.setAttribute("aria-pressed", String(Boolean(savedId)));
+    saveButton.setAttribute("aria-label", (savedId ? "Remove bookmark for " : "Bookmark ") + paper.title);
+    saveButton.title = savedId ? "Remove bookmark" : "Bookmark this paper";
+    saveButton.textContent = savedId ? "Bookmarked" : "Bookmark";
     saveButton.insertAdjacentHTML("afterbegin", PaperTrailUI.icon("saved"));
-    bookmarkLookup.then(() => {
-      if (card.isConnected && !saveButton.disabled && bookmarkIds.has(key)) markSaved(bookmarkIds.get(key));
-    });
+    for (const tool of actions.querySelectorAll(".pt-paper-tool")) {
+      if (tool !== publicationLink) tool.remove();
+    }
+    if (savedId) actions.insertBefore(savedPaperActions({ ...paper, paper_id: savedId }, open), saveButton);
+  }
+  // Update matching DOI and catalogue rows, even if Undo is pressed after changing pages.
+  function updateBookmark(id, added) {
+    const keys = [key, "id:" + id];
+    if (paper.doi) keys.push(doiKey(paper.doi));
+    for (const alias of keys) bookmarkIds.set(alias, added ? id : null);
+    for (const refresh of bookmarkRows) refresh();
+  }
+  bookmarkRows.push(() => {
+    if (savedId !== (bookmarkIds.get(key) || null)) paintBookmark();
+  });
+  paintBookmark();
+  saveButton.onclick = () => {
+    if (savedId) confirmRemoval(paper.title, removeBookmark);
+    else savePaper();
+  };
+
+  async function removeBookmark() {
+    const id = savedId;
+    if (!id || saveButton.disabled) return;
+    saveButton.disabled = true;
+    card.querySelector(".pt-search-status")?.remove();
+    try {
+      await PaperTrailAPI.delete("/papers/" + id + "/bookmark");
+      updateBookmark(id, false);
+      const wasRecent = activity.items.paper?.id === id;
+      if (wasRecent) {
+        delete activity.items.paper;
+        activity.save();
+      }
+      notifyUser("Bookmark removed", async () => {
+        if (bookmarkIds.get(key)) return;
+        await PaperTrailAPI.post("/papers/" + id + "/bookmark");
+        updateBookmark(id, true);
+        if (wasRecent && !activity.items.paper) activity.remember("paper", paper.title, id);
+        notifyUser("Bookmark restored");
+      });
+    } catch (error) {
+      if (error.status === 404) updateBookmark(id, false);
+      notifyUser(error.message);
+    } finally {
+      saveButton.disabled = false;
+      if (document.activeElement === document.body && card.isConnected)
+        saveButton.focus({ preventScroll: true });
+    }
   }
 
-  /* Save the paper record first, then create this user's personal bookmark. */
-  saveButton.addEventListener("click", savePaper);
   async function savePaper() {
     if (savedId || saveButton.disabled) return savedId;
     saveButton.disabled = true;
@@ -197,7 +243,7 @@ function createSearchResultCard(paper) {
 
       const bookmark = await PaperTrailAPI.post(`/papers/${savedPaper.paper_id}/bookmark`);
 
-      markSaved(savedPaper.paper_id);
+      updateBookmark(savedPaper.paper_id, true);
       const message = bookmark.already_bookmarked
         ? "This paper is already in your library."
         : "Paper saved successfully.";
@@ -205,9 +251,7 @@ function createSearchResultCard(paper) {
       if (!document.querySelector(".quick[open]")) notifyUser(message);
       return savedId;
     } catch (error) {
-      saveButton.disabled = false;
-      saveButton.textContent = "Bookmark";
-      saveButton.insertAdjacentHTML("afterbegin", PaperTrailUI.icon("saved"));
+      paintBookmark();
       if (card.isConnected) {
         const problem = createPaperText("p", "pt-search-status error", error.message);
         problem.setAttribute("role", "alert");
@@ -312,6 +356,7 @@ function renderPaperSearchResults(result, offset, limit) {
   const total = result.total_results ?? papers.length;
   const available = result.available_results ?? total;
   totalPages = Math.ceil(available / limit);
+  bookmarkRows.length = 0;
   paperSearchResults.replaceChildren();
   pagination.hidden = available <= 10;
   pageLinks.hidden = totalPages < 2;
@@ -367,11 +412,7 @@ function setSearchBusy(busy) {
   paperSearchButton.disabled = busy;
   paperSearchLimit.disabled = busy;
   paperSearchButton.classList.toggle("loading", busy);
-  paperSearchButton.querySelector(".pt-button-label").textContent = busy
-    ? "Searching…"
-    : document.body.classList.contains("compact")
-      ? "Search"
-      : "Search papers";
+  paperSearchButton.querySelector(".pt-button-label").textContent = busy ? "Searching…" : "Search";
   paperSearchResults.setAttribute("aria-busy", String(busy));
   pageLinks.setAttribute("aria-busy", String(busy));
   if (!busy) {
@@ -434,7 +475,7 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
     refreshFilters();
     activity.search(search, page);
     drawRecent();
-    if (document.body.classList.contains("compact")) showFilters(false);
+    showFilters(false);
     pageMessage.textContent = "";
     setPaperSearchStatus("");
     const url = pageURL(search, page);
@@ -549,6 +590,7 @@ function restoreSearch() {
   filterList.replaceChildren();
   resultsHeading.hidden = true;
   pagination.hidden = true;
+  bookmarkRows.length = 0;
   paperSearchResults.replaceChildren();
   document.getElementById("search-start").hidden = false;
   setPaperSearchStatus("");
@@ -571,23 +613,17 @@ const filterList = document.querySelector(".filter-list");
 const loadingRows = document.getElementById("search-loading");
 const recent = document.getElementById("recent-searches");
 const views = document.querySelectorAll("[data-view]");
-const sourceChoice = filterSource.querySelector('[value="local"]');
 function changeLayout(compact) {
   document.body.classList.toggle("compact", compact);
   for (const button of views)
     button.setAttribute("aria-pressed", String((button.dataset.view === "compact") === compact));
-  if (!paperSearchButton.disabled)
-    paperSearchButton.querySelector(".pt-button-label").textContent = compact ? "Search" : "Search papers";
-  sourceChoice.textContent = compact ? "Catalogue" : "PaperTrail catalogue";
-  if (compact) document.querySelector(".pt-search-line").insertBefore(toggleFilters, paperSearchButton);
-  else document.querySelector(".pt-filter-toolbar").prepend(toggleFilters);
 }
 for (const button of views)
   button.onclick = () => {
     appearance.set("pt-results", button.dataset.view);
     changeLayout(button.dataset.view === "compact");
   };
-changeLayout(appearance.get("pt-results") !== "cards");
+changeLayout(!["cards", "detailed"].includes(appearance.get("pt-results")));
 
 function drawRecent() {
   const list = document.getElementById("recent-list");

@@ -29,51 +29,50 @@
             <div>
               <h1>Personal notes</h1>
               <p class="pt-dashboard-intro-text">
-                Only you can see the notes you write on your saved papers.
+                Only you can see your notes. Changes save automatically as you write.
               </p>
             </div>
             <a class="pt-secondary-button" href="saved-papers.html"
               ><span data-icon="saved"></span>Bookmarks</a
             >
           </section>
-          <section class="pt-feature-panel">
-            <label for="note-filter" class="pt-project-field">Find a paper</label>
-            <input class="pt-note-filter" type="search" id="note-filter" placeholder="Filter by title, DOI or project…" />
-            <label for="note-paper" class="pt-project-field">Saved or assigned paper</label
-            ><select id="note-paper" class="form-select" disabled>
-              <option value="">Loading papers…</option>
-            </select>
-            <p id="note-picker-status" class="pt-search-status" role="status"></p>
-            <button id="note-bookmark" class="pt-secondary-button" type="button" hidden>
-              Bookmark this paper
-            </button>
-          </section>
-          <section class="pt-feature-panel pt-stage7-section" id="note-panel" hidden>
-            <div class="pt-feature-panel-heading">
-              <div><h2 id="note-title">Your note</h2></div>
-              <span class="pt-role-pill">Only you</span>
-            </div>
-            <p id="note-meta" class="pt-search-status"></p>
-            <form id="note-form" class="pt-stage7-form">
-              <label for="note-content" class="pt-project-field">Your thoughts</label>
-              <textarea
-                id="note-content"
-                class="form-control"
-                rows="8"
-                maxlength="10000"
-                placeholder="Write your observations, questions or key findings…"
-                required
-                disabled
-              ></textarea>
-              <div class="pt-stage7-actions">
-                <span id="note-length" class="pt-search-status">0 / 10000</span
-                ><button id="note-delete" type="button" class="pt-remove-bookmark-button" hidden>
-                  Delete note</button
-                ><button id="note-save" class="pt-button" type="submit" disabled>Save note</button>
+          <div class="notes-workspace">
+            <section class="pt-feature-panel note-library" aria-labelledby="find-heading">
+              <h2 id="find-heading"><label for="note-filter">Find a paper</label></h2>
+              <label class="pt-search-input-wrap" for="note-filter">
+                <span data-icon="search"></span>
+                <input type="search" id="note-filter" placeholder="Title, DOI or project" aria-labelledby="find-heading" autocomplete="off" />
+              </label>
+              <p id="note-picker-status" class="pt-search-status" role="status">Loading papers…</p>
+              <div id="note-paper" aria-label="Saved and assigned papers" role="group"></div>
+            </section>
+            <section class="pt-feature-panel" id="note-empty">
+              <span data-icon="note"></span>
+              <h2>Open a paper to start</h2>
+              <p>Choose a title from your saved or assigned papers to read your note or copy a citation.</p>
+              <a href="discover-papers.html">Discover papers →</a>
+            </section>
+            <section class="pt-feature-panel" id="note-panel" aria-labelledby="note-title" hidden>
+              <div class="note-tools">
+                <span class="pt-role-pill"><span data-icon="note"></span>Private note</span>
+                <div id="note-cite"></div>
+                <button id="note-bookmark" class="pt-secondary-button" type="button" hidden>Bookmark to cite</button>
               </div>
-            </form>
-          </section>
-          <p id="note-status" class="pt-search-status" role="status" aria-live="polite"></p>
+              <h2 id="note-title" tabindex="-1">Your note</h2>
+              <p id="note-meta" class="pt-search-status"></p>
+              <form id="note-form" class="pt-stage7-form">
+                <label for="note-content" class="pt-project-field">Your thoughts</label>
+                <textarea id="note-content" class="form-control" rows="9" maxlength="10000"
+                  placeholder="Write your observations, questions or key findings…" required disabled></textarea>
+                <div class="pt-stage7-actions">
+                  <span id="note-length" class="pt-search-status">0 / 10000</span>
+                  <button id="note-delete" type="button" class="pt-remove-bookmark-button" hidden>Delete note</button>
+                  <button id="note-save" class="pt-button" type="submit" disabled>Save note</button>
+                </div>
+              </form>
+              <p id="note-status" class="pt-search-status" role="status" aria-live="polite"></p>
+            </section>
+          </div>
         </main>
       </div>
     </div>
@@ -81,6 +80,7 @@
     <script src="assets/js/api.js"></script>
     <script src="assets/js/profile-picture.js"></script>
     <script src="assets/js/feature-page.js"></script>
+    <script src="assets/js/citations.js"></script>
     <script src="assets/js/note-editor.js"></script>
     <script src="assets/js/personal-notes.js"></script>
   </body>

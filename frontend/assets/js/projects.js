@@ -151,6 +151,34 @@ projectCreateForm.addEventListener("submit", async (event) => {
 
 // Lazy load visible team summaries once per page, including after filtering.
 const summaries = new Map();
+const memberLists = new Map();
+
+// The progress response only has names. Load photos for visible teams, once per project.
+async function showFaces(people, id, members) {
+  const visible = members.slice(0, 3);
+  const faces = visible.map((member) => {
+    const face = projectText("span", "", "");
+    face.title = member.full_name;
+    face.setAttribute("role", "img");
+    face.setAttribute("aria-label", member.full_name);
+    PaperTrailProfile.paintUser(face, member);
+    people.append(face);
+    return face;
+  });
+  if (members.length > 3) people.append(projectText("span", "", "+" + (members.length - 3)));
+  const me = await featureAccountReady;
+  if (!visible.some((m) => m.user_id !== me?.user_id && m.profile_picture === undefined)) return;
+  try {
+    if (!memberLists.has(id)) memberLists.set(id, PaperTrailAPI.get("/projects/" + id + "/members"));
+    const result = await memberLists.get(id);
+    const byId = new Map(result.members.map((m) => [m.user_id, m]));
+    visible.forEach((m, index) => {
+      if (byId.has(m.user_id)) PaperTrailProfile.paintUser(faces[index], byId.get(m.user_id));
+    });
+  } catch {
+    memberLists.delete(id); // Initials and progress remain usable.
+  }
+}
 const projectCards = new IntersectionObserver(
   (entries) => {
     for (const { target, isIntersecting } of entries) {
@@ -169,21 +197,7 @@ const projectCards = new IntersectionObserver(
           bar.value = data.completed;
           bar.setAttribute("aria-label", label);
           const people = projectText("div", "team-faces", "");
-          for (const member of data.members.slice(0, 3)) {
-            const initials = member.full_name
-              .trim()
-              .split(/\s+/)
-              .map((part) => part[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase();
-            const face = projectText("span", "", initials);
-            face.title = member.full_name;
-            face.setAttribute("aria-label", member.full_name);
-            people.append(face);
-          }
-          if (data.members.length > 3)
-            people.append(projectText("span", "", "+" + (data.members.length - 3)));
+          showFaces(people, id, data.members);
           target.replaceChildren(projectText("span", "", label), people, bar);
         })
         .catch(() => {

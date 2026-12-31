@@ -297,19 +297,31 @@ function chooseReviews(filter) {
   showReviewPage();
 }
 
-reviewRing.addEventListener("click", () => chooseReviews("open"));
-// A segment shows its exact count on hover. The three legend buttons also work by keyboard.
-reviewRing.addEventListener("pointermove", (event) => {
-  if (!myReviews.length || event.pointerType !== "mouse") return;
+// The coloured sectors run clockwise from twelve. The centre and keyboard reset the list.
+function reviewSegment(event) {
   const box = reviewRing.getBoundingClientRect();
-  const x = event.clientX - box.left - box.width / 2,
-    y = event.clientY - box.top - box.height / 2;
-  const part = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
-  const n = part * myReviews.length;
+  const x = event.clientX - box.left - box.width / 2;
+  const y = event.clientY - box.top - box.height / 2;
+  const radius = Math.hypot(x, y);
+  if (radius < reviewRing.firstElementChild.getBoundingClientRect().width / 2 || radius > box.width / 2)
+    return null;
+  const angle = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+  const index = angle * myReviews.length;
   const done = Number(dashboardElement("count-completed").textContent);
   const ongoing = Number(dashboardElement("count-in-progress").textContent);
-  const button = reviewChoices[n < done ? 0 : n < done + ongoing ? 1 : 2];
-  const label = Math.hypot(x, y) < box.width * 0.39 ? "Show unfinished reviews" : button.title;
+  return reviewChoices[index < done ? 0 : index < done + ongoing ? 1 : 2];
+}
+reviewRing.addEventListener("click", (event) => {
+  const segment = reviewSegment(event);
+  chooseReviews(segment?.dataset.review || "open");
+  const heading = dashboardElement("queue-heading");
+  const top = heading.getBoundingClientRect().top;
+  if (top < document.querySelector(".pt-dashboard-topbar").offsetHeight || top > innerHeight - 100)
+    heading.scrollIntoView({ block: "start" });
+});
+reviewRing.addEventListener("pointermove", (event) => {
+  if (!myReviews.length || event.pointerType !== "mouse") return;
+  const label = reviewSegment(event)?.title || "Show unfinished reviews";
   reviewRing.title = label;
   dashboardElement("progress-description").textContent = label;
 });

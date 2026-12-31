@@ -28,16 +28,15 @@
           <section class="pt-dashboard-intro">
             <div>
               <h1>Discover papers</h1>
-              <p class="pt-dashboard-intro-text">Search Crossref or the shared PaperTrail catalogue.</p>
             </div>
             <div class="pt-view-picker" role="group" aria-label="Results layout">
               <button type="button" data-view="compact" aria-pressed="true" aria-label="Compact" title="Compact">
                 <svg class="pt-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 <span>Compact</span>
               </button>
-              <button type="button" data-view="cards" aria-pressed="false" aria-label="Cards" title="Cards">
+              <button type="button" data-view="detailed" aria-pressed="false" aria-label="Detailed" title="Detailed">
                 <svg class="pt-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/></svg>
-                <span>Cards</span>
+                <span>Detailed</span>
               </button>
             </div>
           </section>
@@ -58,14 +57,8 @@
                 </label>
                 <select id="filter-source" aria-label="Search source">
                   <option value="crossref">Crossref</option>
-                  <option value="local">PaperTrail catalogue</option>
+                  <option value="local">Catalogue</option>
                 </select>
-                <button class="pt-button" id="paper-search-button" type="submit">
-                  <span class="pt-button-label">Search papers</span
-                  ><span class="pt-button-spinner" aria-hidden="true"></span>
-                </button>
-              </div>
-              <div class="pt-filter-toolbar">
                 <button
                   type="button"
                   id="filter-toggle"
@@ -76,6 +69,12 @@
                   <span data-icon="filters"></span><span id="filter-count">Filters</span
                   ><span data-icon="down"></span>
                 </button>
+                <button class="pt-button" id="paper-search-button" type="submit">
+                  <span class="pt-button-label">Search</span
+                  ><span class="pt-button-spinner" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="pt-filter-toolbar">
                 <button type="button" id="clear-filters" class="pt-text-button" hidden>Clear filters</button>
               </div>
               <div class="pt-advanced-filters" id="filters" hidden>
@@ -148,6 +147,19 @@
         </main>
       </div>
     </div>
+    <template id="remove-template">
+      <dialog class="pt-destination remove-dialog" id="remove-dialog" aria-labelledby="remove-heading" aria-describedby="remove-title remove-info">
+        <form method="dialog">
+          <h2 id="remove-heading">Remove bookmark?</h2>
+          <p class="pt-destination-title" id="remove-title"></p>
+          <p id="remove-info">Your notes and the paper stay in PaperTrail.</p>
+          <footer>
+            <button class="pt-secondary-button" value="cancel" autofocus>Cancel</button>
+            <button class="pt-button" value="remove">Remove bookmark</button>
+          </footer>
+        </form>
+      </dialog>
+    </template>
     <script src="assets/js/config.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/profile-picture.js"></script>

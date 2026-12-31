@@ -33,14 +33,15 @@ function savedPaperActions(paper, onNote) {
   return tools;
 }
 
-// Adding a paper to a shared project is always an explicit choice.
+// Keep the selection here while choosing or creating a destination.
 async function openPaperDestination(paper, onAdded) {
   const papers = Array.isArray(paper) ? paper : [paper];
+  const count = papers.length === 1 ? "paper" : papers.length + " papers";
   const dialog = document.createElement("dialog");
   dialog.className = "pt-destination";
   dialog.setAttribute("aria-labelledby", "add-paper-heading");
   dialog.innerHTML = `
-    <header><h2 id="add-paper-heading">Add paper to…</h2>
+    <header><h2 id="add-paper-heading">Add ${count} to…</h2>
       <button type="button" class="pt-icon-button" aria-label="Close">${PaperTrailUI.icon("close")}</button>
     </header>
     <p class="pt-destination-title"></p>
@@ -50,89 +51,141 @@ async function openPaperDestination(paper, onAdded) {
         <label><input type="radio" name="destination" value="project">${PaperTrailUI.icon("project")}Shared project</label>
       </div>
       <label class="pt-destination-field"><span></span><select required disabled></select></label>
+      <label class="pt-destination-field" hidden><span></span><input required disabled autocomplete="off"></label>
       <p role="status"></p>
-      <footer><a href="research-topics.html?new=1"></a><button type="submit" class="pt-button" disabled>Add paper</button></footer>
+      <footer><button type="button" class="pt-text-button change-destination"></button>
+        <button type="submit" class="pt-button" disabled>Add ${count}</button></footer>
     </form>`;
   document.body.append(dialog);
-  dialog.querySelector(".pt-destination-title").textContent =
-    papers.length === 1 ? papers[0].title : papers.length + " selected papers";
   const form = dialog.querySelector("form");
   const status = form.querySelector("[role=status]");
   const picker = form.querySelector("select");
-  const save = form.querySelector("button");
-  if (papers.length > 1) save.textContent = "Add " + papers.length + " papers";
-  const newLink = form.querySelector("a");
+  const name = form.querySelector("input[required]");
+  const save = form.querySelector("[type=submit]");
+  const create = form.querySelector(".change-destination");
   const close = dialog.querySelector("header button");
-  const options = form.querySelectorAll("input");
+  const options = form.querySelectorAll("[name=destination]");
   let loading = 0;
   let sending = false;
-  function isTopic() {
-    return form.elements.destination.value === "topic";
-  }
-  function route() {
-    return isTopic() ? "research-topics" : "projects";
-  }
+  let creating = false;
+  const isTopic = () => form.elements.destination.value === "topic";
+  const route = () => (isTopic() ? "research-topics" : "projects");
+  const caption = dialog.querySelector(".pt-destination-title");
+  const describe = () => {
+    caption.textContent =
+      papers.length === 1
+        ? papers[0].title
+        : isTopic()
+          ? "Only you can see this topic."
+          : "Project members can see the papers. Your notes stay private.";
+  };
   function clearMessage() {
     status.classList.remove("failed");
-    status.replaceChildren();
-    save.disabled = !picker.value;
+    status.textContent = "";
+    save.disabled = creating ? name.value.trim().length < name.minLength : !picker.value;
   }
-
+  function setMode(makeNew) {
+    creating = makeNew;
+    const kind = isTopic() ? "topic" : "project";
+    picker.parentElement.hidden = creating;
+    picker.disabled = creating || picker.length < 2;
+    name.parentElement.hidden = name.disabled = !creating;
+    name.minLength = isTopic() ? 2 : 1;
+    name.maxLength = isTopic() ? 100 : 150;
+    name.parentElement.querySelector("span").textContent = isTopic() ? "New topic name" : "New project name";
+    create.textContent = creating ? "Choose existing" : "+ New " + kind;
+    save.textContent = (creating ? "Create & add " : "Add ") + count;
+    clearMessage();
+  }
   async function loadOptions() {
     const run = ++loading;
     const topic = isTopic();
-    form.querySelector(".pt-destination-field span").textContent = topic ? "Topic" : "Project you own";
-    newLink.textContent = topic ? "+ New topic" : "+ New project";
-    newLink.href = route() + ".html?new=1";
+    describe();
+    picker.parentElement.querySelector("span").textContent = topic ? "Topic" : "Project you own";
     picker.replaceChildren(new Option("Loading…", ""));
-    picker.disabled = save.disabled = true;
-    clearMessage();
+    name.value = "";
+    setMode(false);
+    create.disabled = true;
     try {
       const data = await PaperTrailAPI.get("/" + route() + "/");
       if (run !== loading || !dialog.open) return;
       const items = topic ? data.topics : data.projects.filter((item) => item.your_role === "owner");
       picker.replaceChildren(new Option(topic ? "Choose a topic" : "Choose a project", ""));
-      for (const item of items) {
+      for (const item of items)
         picker.add(
           topic ? new Option(item.topic_name, item.topic_id) : new Option(item.project_name, item.project_id)
         );
-      }
       picker.disabled = !items.length;
       if (!items.length)
         status.textContent = topic
-          ? "Create a topic to organise your papers."
-          : "You can add papers to projects you own.";
+          ? "Create your first topic below."
+          : "Create a project to share these papers.";
     } catch (error) {
       if (run !== loading) return;
       picker.replaceChildren(new Option("Unavailable", ""));
       status.classList.add("failed");
       status.textContent = error.message;
+    } finally {
+      if (run === loading) create.disabled = false;
     }
   }
-  for (const option of options) option.addEventListener("change", loadOptions);
-  picker.addEventListener("change", clearMessage);
+  function lock(busy) {
+    sending = busy;
+    create.disabled = close.disabled = busy;
+    for (const option of options) option.disabled = busy;
+    name.disabled = busy || !creating;
+    picker.disabled = busy || creating || picker.length < 2;
+    save.disabled = busy;
+  }
+  create.onclick = () => {
+    setMode(!creating);
+    (creating ? name : picker).focus();
+  };
+  for (const option of options) option.onchange = loadOptions;
+  picker.onchange = name.oninput = clearMessage;
   close.onclick = () => dialog.close();
-  dialog.addEventListener("cancel", (event) => {
+  dialog.oncancel = (event) => {
     if (sending) event.preventDefault();
-  });
-  dialog.addEventListener("close", () => dialog.remove(), { once: true });
-  form.addEventListener("submit", async (event) => {
+  };
+  dialog.onclose = () => dialog.remove();
+  form.onsubmit = async (event) => {
     event.preventDefault();
-    if (sending || !picker.value) return;
-    sending = true;
+    if (sending || save.disabled || save.type !== "submit") return;
+    const topic = isTopic();
+    const base = "/" + route() + "/";
+    lock(true);
+    status.classList.remove("failed");
+    if (creating) {
+      const title = name.value.trim();
+      status.textContent = topic ? "Creating topic…" : "Creating project…";
+      try {
+        const result = await PaperTrailAPI.post(
+          base,
+          topic ? { topic_name: title } : { project_name: title }
+        );
+        const id = topic ? result.topic_id : result.project_id;
+        if (!id) throw new Error("Could not identify the new destination. Check the list before retrying.");
+        picker.add(new Option(title, id, false, true));
+        if (topic) document.getElementById("filter-topic")?.add(new Option(title, id));
+        name.value = "";
+        setMode(false);
+        lock(true);
+      } catch (error) {
+        lock(false);
+        status.classList.add("failed");
+        status.textContent = error.message;
+        name.focus();
+        return;
+      }
+    }
     const destination = encodeURIComponent(picker.value);
-    picker.disabled = save.disabled = close.disabled = true;
-    newLink.hidden = true;
-    for (const item of options) item.disabled = true;
     const done = [];
-    let duplicates = 0;
     const failed = [];
-    const endpoint = "/" + route() + "/" + destination + "/papers";
-    // Reuse the same permission checks for each paper. Keep failed ones selected.
+    let duplicates = 0;
     for (const [index, item] of papers.entries()) {
       status.textContent = "Adding " + (index + 1) + " of " + papers.length + "…";
       try {
-        await PaperTrailAPI.post(endpoint, { paper_id: Number(item.paper_id) });
+        await PaperTrailAPI.post(base + destination + "/papers", { paper_id: Number(item.paper_id) });
         done.push(item.paper_id);
       } catch (error) {
         if (error.status === 409) {
@@ -141,16 +194,13 @@ async function openPaperDestination(paper, onAdded) {
         } else failed.push(item.title + " — " + error.message);
       }
     }
-    sending = false;
-    close.disabled = false;
-    picker.disabled = false;
-    newLink.hidden = false;
-    for (const item of options) item.disabled = false;
+    lock(false);
     if (onAdded) onAdded(done);
     const open = document.createElement("a");
-    open.href = (isTopic() ? "topic" : "project") + "-details.html?id=" + destination;
-    open.textContent = isTopic() ? "Open topic →" : "Open project →";
-    const summary =
+    open.href = (topic ? "topic" : "project") + "-details.html?id=" + destination;
+    open.textContent = topic ? "Open topic →" : "Open project →";
+    status.classList.toggle("failed", !!failed.length);
+    status.textContent =
       papers.length === 1 && !duplicates && !failed.length
         ? "Paper added. "
         : done.length -
@@ -160,19 +210,19 @@ async function openPaperDestination(paper, onAdded) {
           " already there · " +
           failed.length +
           " failed. ";
-    status.classList.toggle("failed", !!failed.length);
-    status.replaceChildren(summary);
-    if (done.length) status.append(open);
+    status.append(open);
     if (failed.length) status.append(document.createElement("br"), failed[0]);
     if (onAdded) {
-      // Close to choose another batch, so successes are never resent by accident.
       picker.disabled = true;
-      for (const item of options) item.disabled = true;
-      newLink.hidden = true;
+      for (const option of options) option.disabled = true;
+      create.hidden = true;
       if (failed.length) status.append(" Close to retry the remaining selection.");
+      save.textContent = "Done";
+      save.type = "button";
+      save.onclick = () => dialog.close();
     } else save.disabled = !failed.length;
-    (done.length ? open : close).focus();
-  });
+    open.focus();
+  };
   dialog.showModal();
   await loadOptions();
 }

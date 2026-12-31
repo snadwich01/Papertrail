@@ -250,7 +250,7 @@ function syncTour() {
   get("tour-save").textContent = paper.saved ? "✓ Bookmarked" : "Bookmark";
   get("tour-save").setAttribute("aria-pressed", String(paper.saved));
   const tagged = paper.topics.has("Urban ecology");
-  get("tour-topic").textContent = (tagged ? "✓ " : "＋ ") + "Urban ecology";
+  get("tour-topic").textContent = tagged ? "✓ Added to Urban ecology" : "Add to Urban ecology";
   get("tour-topic").setAttribute("aria-pressed", String(tagged));
   get("tour-note").value = paper.note;
   get("tour-reference").textContent = formatCitation(paper, "APA 7");
