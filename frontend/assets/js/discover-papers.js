@@ -88,7 +88,11 @@ function createSearchResultCard(paper) {
 
   const details = document.createElement("div");
   details.className = "pt-paper-result-details";
-  details.appendChild(createPaperText("h3", "pt-paper-result-title", paper.title || "Untitled publication"));
+  let savedId = null;
+  const open = (editing) => paperPanel(paper, () => savedId, savePaper, editing);
+  const title = createPaperText("h3", "pt-paper-result-title", "");
+  title.append(paperTitle(paper, open));
+  details.append(title);
 
   const authors = Array.isArray(paper.authors) ? paper.authors : [];
   const authorLine = createPaperText("p", "pt-paper-result-authors", "");
@@ -101,6 +105,8 @@ function createSearchResultCard(paper) {
     authorLine.append(link);
   });
   if (authors.length > 5) authorLine.append(` and ${authors.length - 5} more`);
+  const short = [paper.publication_year, paper.journal].filter(Boolean).join(" · ");
+  if (short) authorLine.append(createPaperText("span", "short-meta", short));
   details.append(authorLine);
 
   const meta = document.createElement("div");
@@ -137,15 +143,19 @@ function createSearchResultCard(paper) {
   const key = paper.paper_id
     ? "id:" + paper.paper_id
     : doiKey(paper.doi) || JSON.stringify([paper.title, paper.authors, paper.publication_year]);
+  saveButton.setAttribute("aria-label", "Bookmark " + paper.title);
   let saved = false;
   function markSaved(id) {
     if (saved) return;
     saved = true;
-    actions.insertBefore(savedPaperActions({ ...paper, paper_id: id }), saveButton);
+    savedId = id;
+    saveButton.setAttribute("aria-label", "Bookmarked · " + paper.title);
+    actions.insertBefore(savedPaperActions({ ...paper, paper_id: id }, open), saveButton);
     bookmarkIds.set(key, id);
     bookmarkIds.set("id:" + id, id);
     if (paper.doi) bookmarkIds.set(doiKey(paper.doi), id);
-    saveButton.textContent = "✓ Bookmarked";
+    saveButton.textContent = "Bookmarked";
+    saveButton.insertAdjacentHTML("afterbegin", PaperTrailUI.icon("saved"));
     saveButton.classList.add("saved");
     saveButton.disabled = true;
   }
@@ -161,9 +171,12 @@ function createSearchResultCard(paper) {
   }
 
   /* Save the paper record first, then create this user's personal bookmark. */
-  saveButton.addEventListener("click", async () => {
+  saveButton.addEventListener("click", savePaper);
+  async function savePaper() {
+    if (savedId || saveButton.disabled) return savedId;
     saveButton.disabled = true;
     saveButton.textContent = "Saving…";
+    saveButton.insertAdjacentHTML("afterbegin", PaperTrailUI.icon("saved"));
     card.querySelector(".pt-search-status")?.remove();
 
     try {
@@ -188,19 +201,21 @@ function createSearchResultCard(paper) {
       const message = bookmark.already_bookmarked
         ? "This paper is already in your library."
         : "Paper saved successfully.";
-      card.appendChild(createPaperText("p", "pt-search-status success", message));
-      if (card.isConnected) setPaperSearchStatus(message, "success");
+      activity.remember("paper", paper.title, savedId);
+      if (!document.querySelector(".quick[open]")) notifyUser(message);
+      return savedId;
     } catch (error) {
       saveButton.disabled = false;
-      saveButton.textContent = "＋ Bookmark paper";
+      saveButton.textContent = "Bookmark";
+      saveButton.insertAdjacentHTML("afterbegin", PaperTrailUI.icon("saved"));
       if (card.isConnected) {
         const problem = createPaperText("p", "pt-search-status error", error.message);
         problem.setAttribute("role", "alert");
-        card.querySelector(".pt-search-status")?.remove();
         card.append(problem);
       }
+      return null;
     }
-  });
+  }
 
   card.appendChild(actions);
   return card;
@@ -211,6 +226,8 @@ const pagination = document.getElementById("pagination");
 const pageLinks = document.getElementById("paper-pages");
 const pageMessage = document.getElementById("page-message");
 const resultsHeading = document.getElementById("results-heading");
+// Keep loading and error messages visible at the new scroll position.
+
 const filterFields = {
   author: "filter-author",
   year_from: "filter-from",
@@ -346,12 +363,28 @@ function restoreForm(params) {
 }
 
 function setSearchBusy(busy) {
+  loadingRows.hidden = !busy;
   paperSearchButton.disabled = busy;
   paperSearchLimit.disabled = busy;
   paperSearchButton.classList.toggle("loading", busy);
-  paperSearchButton.querySelector(".pt-button-label").textContent = busy ? "Searching…" : "Search papers";
+  paperSearchButton.querySelector(".pt-button-label").textContent = busy
+    ? "Searching…"
+    : document.body.classList.contains("compact")
+      ? "Search"
+      : "Search papers";
   paperSearchResults.setAttribute("aria-busy", String(busy));
   pageLinks.setAttribute("aria-busy", String(busy));
+  if (!busy) {
+    paperResultsCount.hidden = false;
+    paperSearchResults.style.visibility = "";
+  }
+}
+
+function scrollToResults() {
+  const bar = document.querySelector(".pt-dashboard-topbar");
+  const top = window.scrollY + resultsHeading.getBoundingClientRect().top - bar.offsetHeight - 16;
+  resultsHeading.focus({ preventScroll: true });
+  window.scrollTo({ top, behavior: "instant" });
 }
 
 async function loadPage(search, page, historyMode = "push", scroll = false) {
@@ -363,12 +396,23 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
   params.set("offset", offset);
   const request = ++requestNumber;
   if (!bookmarkLookup) bookmarkLookup = loadBookmarkIds();
-  const paging = scroll && currentSearch && !pagination.hidden;
+  const paging = scroll && !!currentSearch;
+  if (paging) setPaperSearchStatus("");
+  recent.open = false;
   setSearchBusy(true);
+  if (!currentSearch) document.getElementById("search-start").hidden = true;
   pageMessage.textContent = "";
   pageMessage.classList.remove("error");
+  if (currentSearch) {
+    paperResultsCount.hidden = true;
+    paperSearchResults.style.visibility = "hidden";
+  }
   if (paging) {
     pageMessage.textContent = `Loading page ${page}…`;
+    // Preserve the list height while the new page loads.
+    paperResultsCount.hidden = true;
+    paperSearchResults.style.visibility = "hidden";
+    scrollToResults();
   } else {
     setPaperSearchStatus(local ? "Searching the PaperTrail catalogue…" : "Searching Crossref…");
   }
@@ -387,6 +431,10 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
     resultsHeading.hidden = false;
     document.getElementById("search-start").hidden = true;
     renderPaperSearchResults(result, offset, limit);
+    refreshFilters();
+    activity.search(search, page);
+    drawRecent();
+    if (document.body.classList.contains("compact")) showFilters(false);
     pageMessage.textContent = "";
     setPaperSearchStatus("");
     const url = pageURL(search, page);
@@ -394,8 +442,9 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
       history.pushState(null, "", url);
     else history.replaceState(null, "", url);
     if (scroll) {
-      resultsHeading.focus({ preventScroll: true });
-      resultsHeading.scrollIntoView({ block: "start", behavior: "instant" });
+      requestAnimationFrame(() => {
+        if (request === requestNumber) scrollToResults();
+      });
     }
   } catch (error) {
     if (request !== requestNumber) return;
@@ -406,13 +455,14 @@ async function loadPage(search, page, historyMode = "push", scroll = false) {
       pageMessage.classList.add("error");
     } else {
       setPaperSearchStatus(error.message, "error");
+      if (!currentSearch) document.getElementById("search-start").hidden = false;
     }
   } finally {
     if (request === requestNumber) setSearchBusy(false);
   }
 }
 
-function startSearch(page = 1, mode = "push") {
+function startSearch(page = 1, mode = "push", scroll = false) {
   const search = searchFromForm();
   if (
     search.get("source") !== "local" &&
@@ -426,7 +476,7 @@ function startSearch(page = 1, mode = "push") {
   // Clamp a shared or edited URL to the backend's supported range.
   const limit = Number(search.get("limit"));
   const maxPage = search.get("source") === "local" ? Math.floor(2147483647 / limit) + 1 : 10000 / limit;
-  loadPage(search, Math.min(page, maxPage), mode, page > 1);
+  loadPage(search, Math.min(page, maxPage), mode, scroll);
 }
 
 paperSearchForm.addEventListener("submit", (event) => {
@@ -494,7 +544,9 @@ updateFilters();
 function restoreSearch() {
   ++requestNumber;
   setSearchBusy(false);
+  pageMessage.textContent = "";
   currentSearch = null;
+  filterList.replaceChildren();
   resultsHeading.hidden = true;
   pagination.hidden = true;
   paperSearchResults.replaceChildren();
@@ -511,11 +563,98 @@ function restoreSearch() {
   }
   const requested = Number(params.get("page"));
   const page = Number.isSafeInteger(requested) && requested > 0 ? requested : 1;
-  if (paperSearchForm.reportValidity()) startSearch(page, "replace");
+  if (paperSearchForm.reportValidity()) startSearch(page, "replace", params.has("page"));
+}
+
+// Keep both layouts on the same list, so switching preserves results and filters.
+const filterList = document.querySelector(".filter-list");
+const loadingRows = document.getElementById("search-loading");
+const recent = document.getElementById("recent-searches");
+const views = document.querySelectorAll("[data-view]");
+const sourceChoice = filterSource.querySelector('[value="local"]');
+function changeLayout(compact) {
+  document.body.classList.toggle("compact", compact);
+  for (const button of views)
+    button.setAttribute("aria-pressed", String((button.dataset.view === "compact") === compact));
+  if (!paperSearchButton.disabled)
+    paperSearchButton.querySelector(".pt-button-label").textContent = compact ? "Search" : "Search papers";
+  sourceChoice.textContent = compact ? "Catalogue" : "PaperTrail catalogue";
+  if (compact) document.querySelector(".pt-search-line").insertBefore(toggleFilters, paperSearchButton);
+  else document.querySelector(".pt-filter-toolbar").prepend(toggleFilters);
+}
+for (const button of views)
+  button.onclick = () => {
+    appearance.set("pt-results", button.dataset.view);
+    changeLayout(button.dataset.view === "compact");
+  };
+changeLayout(appearance.get("pt-results") !== "cards");
+
+function drawRecent() {
+  const list = document.getElementById("recent-list");
+  list.replaceChildren();
+  const items = activity.items.searches || [];
+  recent.hidden = !items.length;
+  for (const item of items) {
+    const params = new URLSearchParams(item.query);
+    const tag = [
+      params.get("source") === "local" ? "Catalogue" : "Crossref",
+      params.get("q") && params.get("author"),
+      params.get("year_from") && "From " + params.get("year_from"),
+      params.get("year_to") && "Through " + params.get("year_to"),
+      params.get("publication_type")?.replaceAll("-", " "),
+      item.page > 1 ? "Page " + item.page : ""
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const link = createPaperText("a", "", item.label);
+    link.append(createPaperText("small", "", tag));
+    link.href = activity.searchURL(item);
+    list.append(link);
+  }
+}
+document.getElementById("clear-recent").onclick = () => {
+  delete activity.items.searches;
+  activity.save();
+  drawRecent();
+  paperSearchInput.focus();
+};
+
+function refreshFilters() {
+  filterList.replaceChildren();
+  for (const [name, field] of Object.entries(filterFields)) {
+    const value = currentSearch.get(name);
+    if (!value) continue;
+    const input = document.getElementById(field);
+    const option = [...(input.options || [])].find((item) => item.value === value);
+    const label =
+      option?.textContent || (name === "year_from" ? "From " : name === "year_to" ? "Through " : "") + value;
+    const chip = createPaperText("button", "remove-filter", label);
+    chip.type = "button";
+    chip.setAttribute("aria-label", "Remove filter " + label);
+    chip.insertAdjacentHTML("beforeend", PaperTrailUI.icon("close"));
+    chip.onclick = () => {
+      const query = new URLSearchParams(currentSearch);
+      query.delete(name);
+      restoreForm(query);
+      if (
+        query.get("source") !== "local" &&
+        query.get("q").trim().length < 2 &&
+        !Object.keys(filterFields).some((k) => query.has(k))
+      ) {
+        history.pushState(null, "", location.pathname);
+        restoreSearch();
+        paperSearchInput.focus();
+        return;
+      }
+      loadPage(query, 1, "push", true);
+    };
+    filterList.append(chip);
+  }
 }
 
 featureAccountReady.then(async (user) => {
   if (!user) return;
+  drawRecent();
   const initial = new URLSearchParams(location.search);
   const needsTopic = initial.get("source") === "local" && initial.has("topic_id");
   if (!needsTopic) restoreSearch();

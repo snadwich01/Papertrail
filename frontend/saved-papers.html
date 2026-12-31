@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="assets/css/dashboard.css" />
     <link rel="stylesheet" href="assets/css/profile-picture.css" />
     <link rel="stylesheet" href="assets/css/feature-pages.css" />
+    <link rel="stylesheet" href="assets/css/workspace.css" />
+    <script src="assets/js/preferences.js"></script>
   </head>
   <body class="pt-dashboard-app" data-page="saved-papers">
     <a class="pt-skip" href="#main">Skip to content</a>
@@ -53,6 +55,14 @@
               <span id="saved-paper-count" aria-live="polite"></span>
               <p class="pt-search-status" id="saved-paper-status" role="status"></p>
             </div>
+            <div class="selection-bar" hidden>
+              <label><input type="checkbox" id="pick-all" /> Select shown</label>
+              <span id="selection-count" role="status">0 selected</span>
+              <button class="pt-text-button" type="button" id="reset-selection" hidden>Clear</button>
+              <button class="pt-secondary-button" id="add-selection" type="button" disabled>
+                <span data-icon="folderPlus"></span>Add selected
+              </button>
+            </div>
             <div class="pt-paper-results" id="saved-paper-results">
               <div class="pt-feature-empty-state">
                 <span class="pt-feature-empty-icon">▤</span>
@@ -69,6 +79,7 @@
     <script src="assets/js/profile-picture.js"></script>
     <script src="assets/js/feature-page.js"></script>
     <script src="assets/js/citations.js"></script>
+    <script src="assets/js/note-editor.js"></script>
     <script src="assets/js/paper-actions.js"></script>
     <script src="assets/js/saved-papers.js"></script>
   </body>

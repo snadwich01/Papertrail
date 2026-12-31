@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="assets/css/papertrail.css" />
     <link rel="stylesheet" href="assets/css/dashboard.css" />
     <link rel="stylesheet" href="assets/css/profile-picture.css" />
+    <link rel="stylesheet" href="assets/css/workspace.css" />
+    <script src="assets/js/preferences.js"></script>
   </head>
   <body class="pt-dashboard-app" data-page="dashboard">
     <a class="pt-skip" href="#main">Skip to content</a>
@@ -30,6 +32,11 @@
             <img src="assets/art/reading.svg" alt="" width="305" height="106" />
           </section>
 
+          <section id="continue-work" aria-label="Continue where you left off" hidden>
+            <strong>Continue</strong>
+            <div id="resume-items"></div>
+            <button class="pt-icon-button" type="button" id="clear-history" title="Clear recent activity" aria-label="Clear recent activity" data-icon="close"></button>
+          </section>
           <section class="pt-dashboard-stats" aria-label="Your research at a glance">
             <a href="saved-papers.html">
               <span class="pt-icon-box" data-icon="saved"></span><strong id="stat-saved-papers">—</strong>
@@ -94,6 +101,12 @@
                   ><span data-icon="diagonal"></span
                 ></a>
                 <button type="button" id="queue-open" hidden>All unfinished</button>
+              </div>
+              <div class="pt-review-options">
+                <select id="review-project" aria-label="Filter my reviews by project" disabled>
+                  <option value="">All projects</option>
+                </select>
+                <a id="resume-review" hidden>Resume review →</a>
               </div>
               <div class="pt-progress-layout">
                 <button

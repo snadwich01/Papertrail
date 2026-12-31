@@ -170,6 +170,7 @@ function updateProgress() {
     "--other",
     paper.status === "In progress" ? "var(--pt-terracotta)" : "var(--pt-beige)"
   );
+  syncTour();
   get("sample-done").textContent = `${done} of 2 reviews complete`;
 }
 function showStep(step, focusTab = false) {
@@ -202,6 +203,7 @@ function showStep(step, focusTab = false) {
     get("sample-status").value = paper.status;
     updateProgress();
   }
+  syncTour();
   if (focusTab) {
     active.focus({ preventScroll: true });
     get("how-it-works").scrollIntoView({ block: "start" });
@@ -220,9 +222,11 @@ for (const box of topics)
     if (box.checked) paper.topics.add(box.value);
     else paper.topics.delete(box.value);
     updateTopics();
+    syncTour();
   };
 get("sample-note").oninput = (event) => {
   paper.note = event.target.value;
+  get("tour-note").value = paper.note;
 };
 get("sample-style").onchange = updateCitation;
 get("sample-copy").onclick = async () => {
@@ -240,4 +244,52 @@ get("sample-status").onchange = (event) => {
   paper.status = event.target.value;
   updateProgress();
 };
+// The three illustrated chapters follow the same example as the longer demo below.
+function syncTour() {
+  document.querySelectorAll(".story-title").forEach((title) => (title.textContent = paper.title));
+  get("tour-save").textContent = paper.saved ? "✓ Bookmarked" : "Bookmark";
+  get("tour-save").setAttribute("aria-pressed", String(paper.saved));
+  const tagged = paper.topics.has("Urban ecology");
+  get("tour-topic").textContent = (tagged ? "✓ " : "＋ ") + "Urban ecology";
+  get("tour-topic").setAttribute("aria-pressed", String(tagged));
+  get("tour-note").value = paper.note;
+  get("tour-reference").textContent = formatCitation(paper, "APA 7");
+  const done = paper.status === "Completed";
+  get("tour-count").textContent = done ? "2 of 2 reviewed" : "1 of 2 reviewed";
+  get("tour-review").textContent = done ? "Reopen review" : "Finish review";
+  get("tour-meter").value = done ? 2 : 1;
+}
+get("tour-save").onclick = () => {
+  paper.saved = !paper.saved;
+  if (!paper.saved) paper.topics.clear();
+  for (const box of topics) box.checked = paper.topics.has(box.value);
+  syncTour();
+  updateTopics();
+  sampleResults();
+};
+get("tour-topic").onclick = () => {
+  paper.saved = true;
+  if (paper.topics.has("Urban ecology")) paper.topics.delete("Urban ecology");
+  else paper.topics.add("Urban ecology");
+  topics[0].checked = paper.topics.has("Urban ecology");
+  updateTopics();
+  syncTour();
+  sampleResults();
+};
+get("tour-note").oninput = (event) => {
+  paper.note = event.target.value;
+  get("sample-note").value = paper.note;
+};
+get("tour-cite").onclick = () => {
+  const reference = get("tour-reference");
+  reference.hidden = !reference.hidden;
+  get("tour-cite").textContent = reference.hidden ? "Show APA citation" : "Hide APA citation";
+  get("tour-cite").setAttribute("aria-expanded", String(!reference.hidden));
+};
+get("tour-review").onclick = () => {
+  paper.status = paper.status === "Completed" ? "In progress" : "Completed";
+  get("sample-status").value = paper.status;
+  updateProgress();
+};
+
 showStep("papers");

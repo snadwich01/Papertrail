@@ -14,6 +14,8 @@
     <link rel="preload" href="assets/fonts/lora.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/papertrail.css" />
     <link rel="stylesheet" href="assets/css/home.css" />
+    <link rel="stylesheet" href="assets/css/workspace.css" />
+    <script src="assets/js/preferences.js"></script>
   </head>
   <body class="pt-home">
     <a class="pt-skip" href="#main">Skip to content</a>
@@ -87,6 +89,11 @@
             How much can trees cool a city street? Search Crossref by topic, narrow the results by author or
             year, and bookmark the papers worth reading.
           </p>
+          <div class="story-sample"><small>Sample paper</small>
+              <span class="story-title"></span>
+              <div><button type="button" id="tour-save" aria-pressed="false">Bookmark</button>
+              <button type="button" id="tour-topic" aria-pressed="false">＋ Urban ecology</button></div>
+            </div>
           <div class="pt-chapter-actions">
             <a href="#how-it-works" data-show="papers" data-workspace="discover-papers"
               >Try a search <span aria-hidden="true">→</span></a
@@ -116,6 +123,13 @@
             Jot down a finding while you read. When you come back to write, your private note and the source
             are together. Copy a citation in any of six styles.
           </p>
+          <div class="story-sample"><small>Sample paper</small>
+              <span class="story-title"></span>
+              <label for="tour-note">Sample note</label>
+              <textarea id="tour-note" maxlength="1000" rows="2" placeholder="Write a short note…"></textarea>
+              <button type="button" id="tour-cite" aria-expanded="false">Show APA citation</button>
+              <p id="tour-reference" hidden></p>
+            </div>
           <div class="pt-chapter-actions">
             <a href="#how-it-works" data-show="notes" data-workspace="personal-notes"
               >Write a note <span aria-hidden="true">→</span></a
@@ -143,6 +157,12 @@
             Share a reading list, assign each paper to a reviewer and discuss it together. Check the progress
             circle to see what still needs a read.
           </p>
+          <div class="story-sample"><small>Sample paper</small>
+              <span class="story-title"></span>
+              <div><progress value="1" max="2" id="tour-meter" aria-label="Sample team reviews"></progress>
+              <span id="tour-count" aria-live="polite"></span>
+              <button id="tour-review" type="button">Finish review</button></div>
+            </div>
           <div class="pt-chapter-actions">
             <a href="#how-it-works" data-show="team" data-workspace="projects"
               >Explore team reviews <span aria-hidden="true">→</span></a

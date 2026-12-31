@@ -43,7 +43,15 @@ function renderMyAssignments() {
   const list = byId("my-list");
   list.replaceChildren();
   const filter = byId("status-filter").value;
+  const scope = byId("my-project");
+  const selected = new URLSearchParams(location.search).get("review_project");
+  const options = new Map(myAssignments.map((item) => [item.project_id, item.project_name]));
+  scope.replaceChildren(new Option("All projects", ""));
+  for (const [id, name] of options) scope.add(new Option(name, id));
+  scope.hidden = options.size < 2;
+  if (options.has(Number(selected))) scope.value = selected;
   const visible = myAssignments.filter((item) => {
+    if (scope.value && String(item.project_id) !== scope.value) return false;
     if (filter === "open") return item.status !== "completed";
     return !filter || item.status === filter;
   });
@@ -65,6 +73,7 @@ function renderMyAssignments() {
       const previous = item.status;
       select.disabled = true;
       pendingUpdates++;
+      byId("my-project").disabled = true;
       byId("status-filter").disabled = true;
       byId("refresh-my").disabled = true;
       try {
@@ -84,6 +93,7 @@ function renderMyAssignments() {
         select.disabled = false;
         pendingUpdates--;
         if (pendingUpdates === 0) {
+          byId("my-project").disabled = false;
           byId("status-filter").disabled = false;
           if (filter) {
             const message = byId("my-status").textContent;
@@ -276,7 +286,11 @@ statusFilter.addEventListener("change", () => {
   const url = new URL(location.href);
   if (statusFilter.value) url.searchParams.set("status", statusFilter.value);
   else url.searchParams.delete("status");
+  const scope = byId("my-project").value;
+  if (scope) url.searchParams.set("review_project", scope);
+  else url.searchParams.delete("review_project");
   history.replaceState(null, "", url);
   renderMyAssignments();
 });
+byId("my-project").onchange = () => statusFilter.dispatchEvent(new Event("change"));
 startAssignments();

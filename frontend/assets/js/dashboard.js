@@ -93,7 +93,20 @@ function renderTopics(list, topics) {
   }
 }
 
-// The circle counts all of my assignments, even when the queue is filtered.
+// The ring counts all statuses in the selected project, independently of the queue filter.
+const projectChoice = dashboardElement("review-project");
+let allReviews = [];
+function filterReviews() {
+  const id = projectChoice.value;
+  myReviews = allReviews.filter((item) => !id || String(item.project_id) === id);
+  reviewPage = 0;
+  reviewFilter = "open";
+  updateRing();
+  showReviewPage();
+  lockReviews(false);
+  reviewMessage("");
+}
+projectChoice.onchange = filterReviews;
 const reviewLabels = { completed: "Completed", "in progress": "In progress", "not started": "Not started" };
 const reviewList = dashboardElement("assignments-list");
 const reviewRing = dashboardElement("progress-ring");
@@ -116,6 +129,7 @@ function updateRing() {
   const ongoing = myReviews.filter((item) => item.status === "in progress").length;
   const left = total - completed;
   const percent = total ? Math.round((100 * completed) / total) : 0;
+  if (left || !total) reviewRing.classList.remove("finished");
   reviewRing.style.setProperty("--done", (total ? (100 * completed) / total : 0) + "%");
   reviewRing.style.setProperty("--started", (total ? (100 * (completed + ongoing)) / total : 0) + "%");
   reviewRing.setAttribute("aria-label", `${percent}% complete. Show ${left} unfinished reviews`);
@@ -124,6 +138,22 @@ function updateRing() {
   dashboardElement("count-completed").textContent = completed;
   dashboardElement("count-in-progress").textContent = ongoing;
   dashboardElement("count-not-started").textContent = left - ongoing;
+  const next =
+    myReviews.find((item) => item.status === "in progress") ||
+    myReviews.find((item) => item.status === "not started");
+  const resume = dashboardElement("resume-review");
+  resume.hidden = !next;
+  if (next) {
+    resume.href = "personal-notes.html?paper_id=" + encodeURIComponent(next.paper_id);
+    resume.title = next.title;
+    resume.setAttribute("aria-label", "Resume review of " + next.title);
+  }
+  const projectParam = projectChoice.value ? "?review_project=" + projectChoice.value : "";
+  dashboardElement("all-assignments").href = "assignments.html" + projectParam;
+  for (const choice of reviewChoices) {
+    const count = myReviews.filter((row) => row.status === choice.dataset.review).length;
+    choice.title = count + " of " + total + " reviews · " + reviewLabels[choice.dataset.review];
+  }
   dashboardElement("progress-description").textContent = total
     ? `${completed} of ${total} ${total === 1 ? "review" : "reviews"} complete`
     : "No reviews assigned yet";
@@ -167,7 +197,10 @@ function showReviewPage() {
   dashboardElement("queue-title").textContent = title;
   dashboardElement("queue-total").textContent = visible.length;
   const link = dashboardElement("queue-link");
-  link.href = "assignments.html?status=" + encodeURIComponent(reviewFilter);
+  link.href =
+    "assignments.html?status=" +
+    encodeURIComponent(reviewFilter) +
+    (projectChoice.value ? "&review_project=" + projectChoice.value : "");
   link.setAttribute(
     "aria-label",
     open ? "View all unfinished reviews" : `View all reviews with status ${title}`
@@ -193,7 +226,15 @@ function showReviewPage() {
   if (!myReviews.length) {
     emptyList(reviewList, "Papers assigned to you will appear here.", "Browse projects", "projects.html");
   } else if (!visible.length) {
-    if (open) emptyList(reviewList, "All your reviews are complete.", "View assignments", "assignments.html");
+    if (open)
+      emptyList(
+        reviewList,
+        projectChoice.value
+          ? "All your reviews in this project are complete."
+          : "All your reviews are complete.",
+        "View assignments",
+        "assignments.html"
+      );
     else reviewList.append(dashboardText("p", "No reviews with this status.", "pt-loading-state"));
   } else {
     for (const item of visible.slice(start, end)) reviewList.append(createReviewRow(item));
@@ -201,6 +242,7 @@ function showReviewPage() {
 }
 
 function lockReviews(busy) {
+  projectChoice.disabled = busy || !allReviews.length;
   reviewList.setAttribute("aria-busy", String(busy));
   for (const control of document.querySelectorAll(
     ".pt-review-picker select, [data-review], #progress-ring, #queue-open"
@@ -224,6 +266,15 @@ async function saveReview(item, select) {
     item.status = result.status;
     updateRing();
     reviewMessage("Status saved.");
+    if (item.status === "completed" && myReviews.every((row) => row.status === "completed")) {
+      reviewRing.classList.remove("finished");
+      requestAnimationFrame(() => reviewRing.classList.add("finished"));
+      notifyUser(
+        projectChoice.value
+          ? "All your reviews in this project are complete!"
+          : "All your reviews are complete!"
+      );
+    }
   } catch (error) {
     reviewMessage(error.message + " Your previous status is shown.", true);
   } finally {
@@ -247,6 +298,25 @@ function chooseReviews(filter) {
 }
 
 reviewRing.addEventListener("click", () => chooseReviews("open"));
+// A segment shows its exact count on hover. The three legend buttons also work by keyboard.
+reviewRing.addEventListener("pointermove", (event) => {
+  if (!myReviews.length || event.pointerType !== "mouse") return;
+  const box = reviewRing.getBoundingClientRect();
+  const x = event.clientX - box.left - box.width / 2,
+    y = event.clientY - box.top - box.height / 2;
+  const part = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+  const n = part * myReviews.length;
+  const done = Number(dashboardElement("count-completed").textContent);
+  const ongoing = Number(dashboardElement("count-in-progress").textContent);
+  const button = reviewChoices[n < done ? 0 : n < done + ongoing ? 1 : 2];
+  const label = Math.hypot(x, y) < box.width * 0.39 ? "Show unfinished reviews" : button.title;
+  reviewRing.title = label;
+  dashboardElement("progress-description").textContent = label;
+});
+reviewRing.addEventListener("pointerleave", () => {
+  if (myReviews.length) updateRing();
+  reviewRing.title = "Show unfinished reviews";
+});
 dashboardElement("queue-open").addEventListener("click", () => {
   chooseReviews("open");
   reviewRing.focus({ preventScroll: true });
@@ -267,10 +337,13 @@ for (const [id, step] of [
 }
 
 function renderAssignments(list, assignments) {
-  myReviews = assignments;
-  updateRing();
-  showReviewPage();
-  lockReviews(false);
+  allReviews = assignments;
+  const selected = projectChoice.value;
+  projectChoice.replaceChildren(new Option("All projects", ""));
+  const projects = new Map(assignments.map((item) => [item.project_id, item.project_name]));
+  for (const [id, name] of projects) projectChoice.add(new Option(name, id));
+  if (projects.has(Number(selected))) projectChoice.value = selected;
+  filterReviews();
 }
 
 async function loadSection(endpoint, key, statId, listId, display) {
@@ -315,6 +388,28 @@ for (const button of switches) {
   });
 }
 
+function showContinue() {
+  const section = dashboardElement("continue-work");
+  const items = dashboardElement("resume-items");
+  const { paper, project, searches } = activity.items;
+  items.replaceChildren();
+  function add(symbol, label, href) {
+    const link = dashboardText("a", "");
+    link.href = href;
+    link.title = label;
+    link.innerHTML = PaperTrailUI.icon(symbol);
+    link.append(dashboardText("span", label));
+    items.append(link);
+  }
+  if (paper) add("note", paper.title, "personal-notes.html?paper_id=" + encodeURIComponent(paper.id));
+  if (searches?.length) add("search", searches[0].label, activity.searchURL(searches[0]));
+  if (project) add("project", project.title, "project-details.html?id=" + encodeURIComponent(project.id));
+  section.hidden = !items.childElementCount;
+}
+dashboardElement("clear-history").onclick = () => {
+  activity.clear();
+  showContinue();
+};
 const today = new Date();
 dashboardElement("current-date").textContent = today.toLocaleDateString("en-GB", {
   weekday: "long",
@@ -324,6 +419,7 @@ dashboardElement("current-date").textContent = today.toLocaleDateString("en-GB",
 });
 featureAccountReady.then((user) => {
   if (!user) return;
+  showContinue();
   const name = user.full_name?.trim().split(/\s+/)[0];
   if (name) dashboardElement("welcome-name").append(", ", dashboardText("em", name));
   loadSection("/papers/bookmarks", "papers", "stat-saved-papers", "recent-papers-list", renderBookmarks);
@@ -341,6 +437,12 @@ featureAccountReady.then((user) => {
 // Refresh personal review data when the browser restores this page from history.
 window.addEventListener("pageshow", (event) => {
   if (event.persisted && !savingReview) {
+    featureAccountReady.then((user) => {
+      if (user) {
+        activity.start(user.user_id);
+        showContinue();
+      }
+    });
     lockReviews(true);
     reviewMessage("");
     loadSection(

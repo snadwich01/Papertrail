@@ -58,7 +58,10 @@ function renderProjectCard(project) {
   open.href = `project-details.html?id=${encodeURIComponent(project.project_id)}`;
   open.textContent = "Open project →";
 
-  card.append(cardTop, title, description, meta, open);
+  const summary = projectText("div", "team-summary", "Loading progress…");
+  summary.dataset.project = project.project_id;
+  card.append(cardTop, title, description, summary, meta, open);
+  projectCards.observe(summary);
   return card;
 }
 
@@ -72,6 +75,7 @@ function displayCollection() {
     [item.project_name, item.description, item.owner_name].join(" ").toLowerCase().includes(query)
   );
   projectListCount.textContent = `${matches.length} ${matches.length === 1 ? "project" : "projects"}`;
+  projectCards.disconnect();
   projectList.replaceChildren();
   projectStatus(projectListStatus, "");
   if (!matches.length) {
@@ -144,5 +148,51 @@ projectCreateForm.addEventListener("submit", async (event) => {
     projectCreateButton.textContent = "Create project";
   }
 });
+
+// Lazy load visible team summaries once per page, including after filtering.
+const summaries = new Map();
+const projectCards = new IntersectionObserver(
+  (entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      projectCards.unobserve(target);
+      const id = target.dataset.project;
+      if (!summaries.has(id)) summaries.set(id, PaperTrailAPI.get("/progress/" + id));
+      summaries
+        .get(id)
+        .then((data) => {
+          const label = data.total
+            ? data.completed + " of " + data.total + " reviews complete"
+            : "No assignments yet";
+          const bar = document.createElement("progress");
+          bar.max = data.total || 1;
+          bar.value = data.completed;
+          bar.setAttribute("aria-label", label);
+          const people = projectText("div", "team-faces", "");
+          for (const member of data.members.slice(0, 3)) {
+            const initials = member.full_name
+              .trim()
+              .split(/\s+/)
+              .map((part) => part[0])
+              .slice(0, 2)
+              .join("")
+              .toUpperCase();
+            const face = projectText("span", "", initials);
+            face.title = member.full_name;
+            face.setAttribute("aria-label", member.full_name);
+            people.append(face);
+          }
+          if (data.members.length > 3)
+            people.append(projectText("span", "", "+" + (data.members.length - 3)));
+          target.replaceChildren(projectText("span", "", label), people, bar);
+        })
+        .catch(() => {
+          summaries.delete(id);
+          target.textContent = "Progress unavailable";
+        });
+    }
+  },
+  { rootMargin: "140px" }
+);
 
 loadProjects();

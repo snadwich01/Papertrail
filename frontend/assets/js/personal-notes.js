@@ -1,146 +1,100 @@
-/* Connect the private note editor to the existing Notes and Bookmarks APIs. */
-const notePaper = document.getElementById("note-paper");
-const notePanel = document.getElementById("note-panel");
-const noteContent = document.getElementById("note-content");
-const noteSave = document.getElementById("note-save");
-const noteDelete = document.getElementById("note-delete");
-const noteBookmark = document.getElementById("note-bookmark");
-const noteStatus = document.getElementById("note-status");
-const notePickerStatus = document.getElementById("note-picker-status");
-let notePapers = [];
-let existingNote = false;
-let noteReady = false;
-
-// Display a message without interpreting user text as HTML.
-function noteMessage(element, message, error = false) {
-  element.textContent = message;
-  element.className = `pt-search-status ${error ? "error" : ""}`;
-}
-
-// Display the number of characters currently in the editor.
-function updateNoteLength() {
-  document.getElementById("note-length").textContent = `${noteContent.value.length} / 10000`;
-}
-
-// Enable only the actions allowed for the selected paper and current note.
-function lockNoteEditor(busy) {
-  const paper = notePapers.find(item => String(item.paper_id) === notePaper.value);
-  const canWrite = noteReady && paper && (paper.bookmarked || existingNote);
-  notePaper.disabled = busy || !notePapers.length;
-  noteContent.disabled = busy || !canWrite;
-  noteSave.disabled = busy || !canWrite;
-  noteDelete.disabled = busy || !noteReady;
-  noteDelete.hidden = !existingNote;
-  noteBookmark.disabled = busy;
-  noteBookmark.hidden = !paper || paper.bookmarked;
-}
-
-// Load this user's existing note; a 404 means they have not written one yet.
-async function loadPrivateNote() {
-  const paper = notePapers.find(item => String(item.paper_id) === notePaper.value);
-  noteReady = false;
-  existingNote = false;
-  noteContent.value = "";
-  updateNoteLength();
-  noteMessage(noteStatus, "");
-  notePanel.hidden = !paper;
-  if (!paper) { lockNoteEditor(false); return; }
-  document.getElementById("note-title").textContent = paper.title;
-  document.getElementById("note-meta").textContent = "Loading your note…";
-  lockNoteEditor(true);
-  try {
-    const note = await PaperTrailAPI.get(`/notes/${paper.paper_id}`);
-    existingNote = true;
-    noteContent.value = note.note_content;
-    document.getElementById("note-meta").textContent = "Your saved private note.";
-    noteReady = true;
-  } catch (error) {
-    if (error.status === 404) {
-      noteReady = true;
-      document.getElementById("note-meta").textContent = paper.bookmarked ? "No note yet. Write your first note below." : "Bookmark this assigned paper before creating a note.";
-    } else {
-      document.getElementById("note-meta").textContent = "Could not load this note. Reopen the paper or refresh the page.";
-      noteMessage(noteStatus, error.message, true);
-    }
-  } finally {
-    noteSave.textContent = existingNote ? "Save changes" : "Save note";
-    updateNoteLength();
-    lockNoteEditor(false);
-  }
-}
-
-// Bookmark an assigned paper first, as required by the existing backend.
-noteBookmark.addEventListener("click", async () => {
-  const paper = notePapers.find(item => String(item.paper_id) === notePaper.value);
-  if (!paper) return;
-  lockNoteEditor(true);
-  try {
-    await PaperTrailAPI.post(`/papers/${paper.paper_id}/bookmark`);
-    paper.bookmarked = true;
-    notePaper.selectedOptions[0].textContent = paper.title + " (saved)";
-    await loadPrivateNote();
-    if (noteReady) noteMessage(noteStatus, "Paper bookmarked. You can now save a personal note.");
-  } catch (error) {
-    noteMessage(noteStatus, error.message, true);
-  } finally { lockNoteEditor(false); }
+const noteEl = (id) => document.getElementById(id);
+const picker = noteEl("note-paper");
+const findNote = noteEl("note-filter");
+const addBookmark = noteEl("note-bookmark");
+const panel = noteEl("note-panel");
+const pickerInfo = noteEl("note-picker-status");
+const editor = noteEditor({
+  area: noteEl("note-content"),
+  save: noteEl("note-save"),
+  status: noteEl("note-status"),
+  remove: noteEl("note-delete"),
+  count: noteEl("note-length")
 });
-
-// Use POST for a new note and PUT for changes to an existing note.
-document.getElementById("note-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const content = noteContent.value.trim();
-  if (!content || !noteReady || noteSave.disabled) return;
-  const id = notePaper.value;
-  lockNoteEditor(true);
-  try {
-    if (existingNote) await PaperTrailAPI.put(`/notes/${id}`, {note_content: content});
-    else await PaperTrailAPI.post(`/notes/${id}`, {note_content: content});
-    await loadPrivateNote();
-    if (noteReady) noteMessage(noteStatus, "Your private note was saved.");
-  } catch (error) { noteMessage(noteStatus, error.message, true); }
-  finally { lockNoteEditor(false); }
-});
-
-// Delete just this user's note without a browser confirmation popup.
-noteDelete.addEventListener("click", async () => {
-  if (!existingNote || !noteReady) return;
-  const id = notePaper.value;
-  lockNoteEditor(true);
-  try {
-    await PaperTrailAPI.delete(`/notes/${id}`);
-    await loadPrivateNote();
-    if (noteReady) noteMessage(noteStatus, "Your note was deleted. The paper was not deleted.");
-  } catch (error) { noteMessage(noteStatus, error.message, true); }
-  finally { lockNoteEditor(false); }
-});
-
-noteContent.addEventListener("input", updateNoteLength);
-notePaper.addEventListener("change", loadPrivateNote);
-
-// Combine bookmarks and personal assignments, without listing other users' papers or notes.
-async function startPersonalNotes() {
-  if (!await featureAccountReady) return;
-  const results = await Promise.allSettled([PaperTrailAPI.get("/papers/bookmarks"), PaperTrailAPI.get("/assignments/my")]);
-  if (results[0].status === "rejected") {
-    noteMessage(notePickerStatus, "Could not load bookmarks: " + results[0].reason.message, true);
+let papers = [],
+  selected = null;
+function filterPapers() {
+  const q = findNote.value.trim().toLowerCase();
+  const items = papers.filter((p) => [p.title, p.doi, p.project_name].join(" ").toLowerCase().includes(q));
+  const matches = items.length;
+  picker.replaceChildren(new Option(items.length ? "Choose a paper…" : "No matches", ""));
+  // A search must never silently switch or discard the active note.
+  if (selected && !items.includes(selected)) items.unshift(selected);
+  for (const p of items)
+    picker.add(new Option(p.title + (p.bookmarked ? " (saved)" : " (assigned)"), p.paper_id));
+  picker.value = selected ? String(selected.paper_id) : "";
+  picker.disabled = !items.length;
+  pickerInfo.textContent = q
+    ? matches + (matches === 1 ? " match" : " matches")
+    : papers.length
+      ? "Choose a paper to view its private note."
+      : "Bookmark a paper to start writing.";
+}
+async function choosePaper() {
+  if (!editor.mayLeave()) {
+    picker.value = selected ? String(selected.paper_id) : "";
     return;
   }
-  const bookmarks = results[0].value.papers;
-  if (!Array.isArray(bookmarks)) { noteMessage(notePickerStatus, "Unexpected bookmark response.", true); return; }
-  notePapers = bookmarks.map(paper => ({...paper, bookmarked: true}));
-  if (results[1].status === "fulfilled") {
-    for (const paper of results[1].value.assignments || []) {
-      if (!notePapers.some(item => Number(item.paper_id) === Number(paper.paper_id))) {
-        notePapers.push({...paper, bookmarked: false});
-      }
-    }
-  }
-  notePaper.replaceChildren(new Option("Choose a paper…", ""));
-  for (const paper of notePapers) notePaper.add(new Option(paper.title + (paper.bookmarked ? " (saved)" : " (assigned)"), paper.paper_id));
-  const requested = new URLSearchParams(location.search).get("paper_id");
-  if (requested && notePapers.some(paper => String(paper.paper_id) === requested)) notePaper.value = requested;
-  else if (notePapers.length === 1) notePaper.value = String(notePapers[0].paper_id);
-  noteMessage(notePickerStatus, results[1].status === "rejected" ? "Assignments could not load. Bookmarks are still available." : notePapers.length ? "Select a paper to view or write your private note." : "No saved or assigned papers yet. Visit Discover papers to bookmark one.", results[1].status === "rejected");
-  await loadPrivateNote();
+  selected = papers.find((p) => String(p.paper_id) === picker.value);
+  editor.stop();
+  panel.hidden = !selected;
+  addBookmark.hidden = !selected || selected.bookmarked;
+  noteEl("note-status").textContent = "";
+  const url = new URL(location.href);
+  if (selected) url.searchParams.set("paper_id", selected.paper_id);
+  else url.searchParams.delete("paper_id");
+  history.replaceState(null, "", url.pathname + url.search);
+  if (!selected) return;
+  noteEl("note-title").textContent = selected.title;
+  noteEl("note-meta").textContent = "Changes save automatically after you pause typing.";
+  activity.remember("paper", selected.title, selected.paper_id);
+  await editor.load(selected, selected.bookmarked);
 }
-startPersonalNotes();
+addBookmark.onclick = async () => {
+  if (!selected || !editor.mayLeave()) return;
+  addBookmark.disabled = picker.disabled = findNote.disabled = true;
+  try {
+    await PaperTrailAPI.post("/papers/" + selected.paper_id + "/bookmark");
+    selected.bookmarked = true;
+    addBookmark.hidden = true;
+    filterPapers();
+    await editor.load(selected);
+    notifyUser("Paper bookmarked");
+  } catch (error) {
+    pickerInfo.textContent = error.message;
+  } finally {
+    addBookmark.disabled = picker.disabled = findNote.disabled = false;
+  }
+};
+noteEl("note-form").onsubmit = (event) => {
+  event.preventDefault();
+  editor.write();
+};
+findNote.oninput = filterPapers;
+picker.onchange = choosePaper;
+featureAccountReady.then(async (user) => {
+  if (!user) return;
+  const [bookmarks, assigned] = await Promise.allSettled([
+    PaperTrailAPI.get("/papers/bookmarks"),
+    PaperTrailAPI.get("/assignments/my")
+  ]);
+  if (bookmarks.status === "rejected") {
+    pickerInfo.textContent = bookmarks.reason.message;
+    return;
+  }
+  const byPaper = new Map(bookmarks.value.papers.map((p) => [p.paper_id, { ...p, bookmarked: true }]));
+  for (const item of assigned.value?.assignments || []) {
+    if (!byPaper.has(item.paper_id)) byPaper.set(item.paper_id, { ...item, bookmarked: false });
+    else byPaper.get(item.paper_id).project_name = item.project_name;
+  }
+  papers = [...byPaper.values()];
+  filterPapers();
+  const id = new URLSearchParams(location.search).get("paper_id");
+  if (id && papers.some((p) => String(p.paper_id) === id)) picker.value = id;
+  else if (!id && papers.length === 1) picker.value = String(papers[0].paper_id);
+  if (picker.value) await choosePaper();
+  if (id && !picker.value)
+    pickerInfo.textContent = "This paper is no longer in your bookmarks or assignments.";
+  if (assigned.status === "rejected")
+    pickerInfo.textContent = "Assignments are unavailable. You can still open bookmarks.";
+});

@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="assets/css/dashboard.css" />
     <link rel="stylesheet" href="assets/css/profile-picture.css" />
     <link rel="stylesheet" href="assets/css/feature-pages.css" />
+    <link rel="stylesheet" href="assets/css/workspace.css" />
+    <script src="assets/js/preferences.js"></script>
   </head>
   <body class="pt-dashboard-app" data-page="assignments">
     <a class="pt-skip" href="#main">Skip to content</a>
@@ -43,7 +45,8 @@
           <section class="pt-feature-panel">
             <div class="pt-feature-panel-heading">
               <h2>My assignments</h2>
-              <select id="status-filter" aria-label="Filter by review status">
+              <select id="my-project" aria-label="Filter assignments by project" hidden><option value="">All projects</option></select>
+                <select id="status-filter" aria-label="Filter by review status">
                 <option value="">All statuses</option>
                 <option value="open">Unfinished</option>
                 <option value="not started">Not started</option>

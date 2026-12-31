@@ -62,6 +62,7 @@ async function loadProjectDetails() {
 
   currentProject = await PaperTrailAPI.get(`/projects/${projectId}`);
 
+  activity.remember("project", currentProject.project_name, projectId);
   detailTitle.textContent = currentProject.project_name;
   detailDescription.textContent =
     currentProject.description || "No description has been added to this project yet.";

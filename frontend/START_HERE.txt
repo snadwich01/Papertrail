@@ -1,42 +1,78 @@
-PaperTrail v3 | Scrolling homepage and faster Crossref lookups
+PaperTrail v4 | Windows quick start
+===================================
 
-If you installed the update with the PaperTraaaaaail page links and
-the interactive review circle, you already have v2. Use
-PaperTrail-v3-Update.zip. Only the changed files are in that ZIP.
+Try the sample first
+--------------------
+Open PaperTrail-v4-Demo.html in Edge or Chrome. No setup or login is
+needed. The preview uses fictional papers and sample projects. Reload
+to start over. Open PaperTrail-v4-Checklist.html in a second window
+for the interactive walkthrough. Both files are separate downloads.
+The same walkthrough is in UI-CHANGES.md inside the project.
 
-If you still use the old uploaded code or the first UI update, use
-PaperTrail-v3-Full.zip instead. Extract it separately, open its
-Papertrail-main folder and follow the same merge steps.
+Upgrade an existing v3.1 installation
+-------------------------------------
+1. Back up your project. Extract PaperTrail-v4-Update.zip separately.
+   The update contains changed files only. Copy frontend,
+   Start-PaperTrail.cmd and UI-CHANGES.md to the folder containing
+   your existing backend, frontend and database folders.
+   Merge the frontend folders and replace matching files. Compare
+   your own edits with the list in UI-CHANGES.md before overwriting.
+   Keep the existing .env, .venv and database. No new SQL or packages.
 
-1. Stop the API with Ctrl+C. Make a backup of your project.
-2. Extract the ZIP separately. Copy frontend, backend and
-   UI-CHANGES.md into your existing project folder, beside database.
-   Merge the folders and replace matching files. If your group has
-   made other edits, compare those files first.
-3. Keep your .env, .venv and database. No new packages, SQL scripts
-   or required settings. Start MySQL in XAMPP.
-4. In Windows Command Prompt, start in your current project folder.
+2. If your usual servers are running, press Ctrl+F5 in the existing
+   browser tab and open Discover papers. You should see Compact and
+   Cards beside the title. There is no need to restart the API.
 
-   cd backend
-   .venv\Scripts\activate.bat
-   uvicorn main:app --reload
+3. If both servers are stopped, start MySQL in XAMPP. Double-click
+   Start-PaperTrail.cmd. Keep both command windows open. The launcher
+   expects the existing environment in backend\.venv or .venv, starts
+   the API on port 8000 and serves frontend on port 5500. Sign in
+   when prompted and open Discover papers. A fresh browser origin
+   may ask you to sign in again. Ctrl+C in each window stops it.
 
-   Skip the first command if you are in backend already.
-   Skip the second if (.venv) already appears in your prompt.
+4. If only one server is running, use the missing command below or
+   stop the other PaperTrail server before using the launcher.
 
-5. Open frontend/index.html using VS Code Live Server on port 5500.
-   Press Ctrl+F5 once so the new styles and scripts load.
+Manual start with CMD
+---------------------
+In a Command Prompt opened at the project root, run
 
-Try the changes
+    cd backend
+    .venv\Scripts\activate.bat
+    python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 
-- Click Explore on the homepage or simply scroll. Try the demo
-  opens the five sample tools. The demo resets when you reload.
-- In the real app, sign in. Search for a topic in Discover papers,
-  open page 2 and go back to page 1. Repeated searches can now reuse
-  recent results. A first request still depends on Crossref.
-- Paste an exact DOI to fetch that paper directly. Choose a saved
-  paper and click Cite. Only your own bookmarks can be cited.
+If the environment is in the project root, use
+..\.venv\Scripts\activate.bat after entering backend.
 
-See UI-CHANGES.md for the file list, test results and optional project
-contact setting. Both frontend and backend need updating on a hosted
-installation. No deployment is included.
+Open frontend/index.html using VS Code Live Server on port 5500,
+or open another CMD window at the project root and run
+
+    backend\.venv\Scripts\python.exe -m http.server 5500 --bind 127.0.0.1 --directory frontend
+
+For an environment in the root, drop backend\ from the last command.
+With the Python server, open http://127.0.0.1:5500/discover-papers.html
+Check the database at http://127.0.0.1:8000/test-db if sign-in fails.
+For a local test use localhost or 127.0.0.1. Other hostnames use the
+hosted API configured in assets/js/config.js.
+
+Fresh or separate installation
+-------------------------------
+Use PaperTrail-v4-Full.zip and extract its Papertrail-main folder.
+For a separate copy on the same PC, keep your original settings
+private. Check the target database before editing data. Two copies
+pointing at the same database will share all changes.
+
+For a new setup, run the following from the extracted project root.
+
+    cd backend
+    py -m venv .venv
+    .venv\Scripts\activate.bat
+    python -m pip install -r requirements.txt
+
+Configure backend\.env with your own SECRET_KEY and the DB_HOST,
+DB_PORT, DB_USER, DB_PASSWORD and DB_NAME settings for MySQL.
+The local defaults use 127.0.0.1, port 3306 and database papertrail.
+With a new empty installation only, import database\schema.sql in
+phpMyAdmin once. Never re-import it over an existing database.
+Keep .env out of version control. Follow the start instructions above.
+Crossref needs an internet connection. The sample preview works offline.

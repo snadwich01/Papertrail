@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="assets/css/dashboard.css" />
     <link rel="stylesheet" href="assets/css/profile-picture.css" />
     <link rel="stylesheet" href="assets/css/feature-pages.css" />
+    <link rel="stylesheet" href="assets/css/workspace.css" />
+    <script src="assets/js/preferences.js"></script>
   </head>
   <body class="pt-dashboard-app" data-page="personal-notes">
     <a class="pt-skip" href="#main">Skip to content</a>
@@ -35,6 +37,8 @@
             >
           </section>
           <section class="pt-feature-panel">
+            <label for="note-filter" class="pt-project-field">Find a paper</label>
+            <input class="pt-note-filter" type="search" id="note-filter" placeholder="Filter by title, DOI or project…" />
             <label for="note-paper" class="pt-project-field">Saved or assigned paper</label
             ><select id="note-paper" class="form-select" disabled>
               <option value="">Loading papers…</option>
@@ -77,6 +81,7 @@
     <script src="assets/js/api.js"></script>
     <script src="assets/js/profile-picture.js"></script>
     <script src="assets/js/feature-page.js"></script>
+    <script src="assets/js/note-editor.js"></script>
     <script src="assets/js/personal-notes.js"></script>
   </body>
 </html>

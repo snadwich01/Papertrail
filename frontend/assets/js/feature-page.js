@@ -174,7 +174,7 @@ const PaperTrailUI = (() => {
     if (drawerOpen) close.focus();
   }
   function resetNavigation() {
-    showNavigation(!mobile.matches && sessionStorage.getItem("pt-narrow-sidebar") !== "yes");
+    showNavigation(!mobile.matches && appearance.get("pt-narrow-sidebar") !== "yes");
   }
   function closeDrawer() {
     if (!document.body.classList.contains("pt-sidebar-open")) return;
@@ -186,7 +186,7 @@ const PaperTrailUI = (() => {
   menu.addEventListener("click", () => {
     returnFocus = menu;
     const opening = menu.getAttribute("aria-expanded") !== "true";
-    if (!mobile.matches) sessionStorage.setItem("pt-narrow-sidebar", opening ? "no" : "yes");
+    if (!mobile.matches) appearance.set("pt-narrow-sidebar", opening ? "no" : "yes");
     showNavigation(opening);
   });
   close.addEventListener("click", closeDrawer);
@@ -271,7 +271,98 @@ const PaperTrailUI = (() => {
   return { icon, iconBox, revealLinkedRow };
 })();
 
+// Store the minimum needed to rebuild internal links. Never store note text.
+const activity = {
+  key: "",
+  items: {},
+  start(id) {
+    if (!id) return;
+    this.key = "pt-recent-" + id;
+    try {
+      this.items = JSON.parse(sessionStorage.getItem(this.key) || "{}") || {};
+    } catch {
+      this.items = {};
+    }
+  },
+  save() {
+    if (this.key)
+      try {
+        sessionStorage.setItem(this.key, JSON.stringify(this.items));
+      } catch {}
+  },
+  clear() {
+    this.items = {};
+    this.save();
+  },
+  remember(type, title, id) {
+    if (!this.key || !title || !id) return;
+    this.items[type] = { title, id };
+    this.save();
+  },
+  search(search, page) {
+    const query = search.toString();
+    const label = search.get("q") || search.get("author") || "Filtered papers";
+    const record = { query, page, label };
+    this.items.searches = [
+      record,
+      ...(this.items.searches || []).filter((item) => item.query !== query)
+    ].slice(0, 5);
+    this.save();
+  },
+  searchURL(item) {
+    return "discover-papers.html?" + item.query + "&page=" + item.page;
+  }
+};
+function notifyUser(text, undo) {
+  const message = document.createElement("div");
+  message.className = "pt-notification";
+  message.setAttribute("role", "status");
+  message.textContent = text;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.setAttribute("aria-label", "Dismiss");
+  close.innerHTML = PaperTrailUI.icon("close");
+  close.onclick = () => message.remove();
+  let timer;
+  function expire() {
+    clearTimeout(timer);
+    timer = setTimeout(() => message.remove(), undo ? 10000 : 3700);
+  }
+  if (undo) {
+    const action = document.createElement("button");
+    action.type = "button";
+    action.textContent = "Undo";
+    action.onclick = async () => {
+      clearTimeout(timer);
+      action.disabled = true;
+      try {
+        await undo();
+        message.remove();
+      } catch (error) {
+        message.textContent = error.message;
+        message.append(close);
+        expire();
+      }
+    };
+    message.append(action);
+  }
+  message.append(close);
+  let stack = document.querySelector(".pt-notifications");
+  if (!stack) {
+    stack = document.createElement("div");
+    stack.className = "pt-notifications";
+    document.body.append(stack);
+  }
+  stack.append(message);
+  message.onmouseenter = () => clearTimeout(timer);
+  message.onmouseleave = expire;
+  message.addEventListener("focusin", () => clearTimeout(timer));
+  message.addEventListener("focusout", expire);
+  expire();
+}
+
 function clearFeaturePageLogin() {
+  activity.clear();
   for (const key of ["papertrail_access_token", "papertrail_user_id", "papertrail_full_name"]) {
     localStorage.removeItem(key);
   }
@@ -291,6 +382,7 @@ async function loadFeaturePageAccount() {
     const user = await PaperTrailAPI.get("/users/me");
     document.getElementById("sidebar-name").textContent = user.full_name || "PaperTrail member";
     document.getElementById("sidebar-email").textContent = user.email || "";
+    activity.start(user.user_id);
     PaperTrailProfile.init(user);
     return user;
   } catch (error) {
