@@ -19,9 +19,7 @@ class NoteCreate(BaseModel):
     note_content: str = Field(..., min_length=1, max_length=10000)
 
 
-# =========================================
 # CREATE A PERSONAL NOTE
-# =========================================
 
 @router.post("/{paper_id}")
 def create_note(
@@ -129,9 +127,7 @@ def create_note(
     }
 
 
-# =========================================
 # VIEW A PERSONAL NOTE
-# =========================================
 
 @router.get("/{paper_id}")
 def get_note(
@@ -175,9 +171,7 @@ def get_note(
     return dict(note)
 
 
-# =========================================
 # UPDATE A PERSONAL NOTE
-# =========================================
 
 @router.put("/{paper_id}")
 def update_note(
@@ -238,9 +232,7 @@ def update_note(
         "paper_id": paper_id
     }
 
-# =========================================
 # DELETE A PERSONAL NOTE
-# =========================================
 
 @router.delete("/{paper_id}")
 def delete_note(

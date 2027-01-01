@@ -89,9 +89,7 @@ def check_project_owner(project, user_id: int):
         )
 
 
-# =========================================
 # CREATE A RESEARCH PROJECT
-# =========================================
 
 @router.post("/")
 def create_project(
@@ -154,9 +152,7 @@ def create_project(
     }
 
 
-# =========================================
 # VIEW ALL PROJECTS OF THE LOGGED-IN USER
-# =========================================
 
 @router.get("/")
 def get_my_projects(
@@ -199,9 +195,7 @@ def get_my_projects(
     }
 
 
-# =========================================
 # VIEW ONE PROJECT
-# =========================================
 
 @router.get("/{project_id}")
 def get_project_details(
@@ -249,9 +243,7 @@ def get_project_details(
     }
 
 
-# =========================================
 # ADD A REGISTERED USER TO A PROJECT
-# =========================================
 
 @router.post("/{project_id}/members")
 def add_project_member(
@@ -329,9 +321,7 @@ def add_project_member(
     }
 
 
-# =========================================
 # VIEW ALL MEMBERS OF A PROJECT
-# =========================================
 
 @router.get("/{project_id}/members")
 def get_project_members(
@@ -374,9 +364,7 @@ def get_project_members(
     }
 
 
-# =========================================
 # REMOVE A MEMBER FROM A PROJECT
-# =========================================
 
 @router.delete("/{project_id}/members/{member_user_id}")
 def remove_project_member(
@@ -450,9 +438,7 @@ def remove_project_member(
     }
 
 
-# =========================================
 # ADD AN ACADEMIC PAPER TO A PROJECT
-# =========================================
 
 @router.post("/{project_id}/papers")
 def add_paper_to_project(
@@ -520,9 +506,7 @@ def add_paper_to_project(
     }
 
 
-# =========================================
 # VIEW ALL PAPERS IN A PROJECT
-# =========================================
 
 @router.get("/{project_id}/papers")
 def get_project_papers(
@@ -567,9 +551,7 @@ def get_project_papers(
     }
 
 
-# =========================================
 # REMOVE A PAPER FROM A PROJECT
-# =========================================
 
 @router.delete("/{project_id}/papers/{paper_id}")
 def remove_paper_from_project(

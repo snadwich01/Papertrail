@@ -29,9 +29,7 @@ class AssignmentStatus(BaseModel):
         "completed"
     ]
 
-# =========================================
 # ASSIGN A PAPER TO A PROJECT MEMBER
-# =========================================
 
 @router.post("/")
 def assign_paper(
@@ -176,9 +174,7 @@ def assign_paper(
     }
 
 
-# =========================================
 # VIEW PAPERS ASSIGNED TO THE LOGGED-IN MEMBER
-# =========================================
 
 @router.get("/my")
 def get_my_assignments(
@@ -228,9 +224,7 @@ def get_my_assignments(
     }
 
 
-# =========================================
 # UPDATE THE REVIEW STATUS
-# =========================================
 
 @router.put("/{assignment_id}/status")
 def update_assignment_status(
@@ -285,9 +279,7 @@ def update_assignment_status(
     }
 
 
-# =========================================
 # PROJECT OWNER VIEWS REVIEW PROGRESS
-# =========================================
 
 @router.get("/projects/{project_id}")
 def get_project_progress(

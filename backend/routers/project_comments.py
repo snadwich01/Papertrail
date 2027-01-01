@@ -88,9 +88,7 @@ def check_project_paper(connection, project_id: int, paper_id: int):
         )
 
 
-# =========================================
 # VIEW COMMENTS FOR A PAPER IN A PROJECT
-# =========================================
 
 @router.get("/{project_id}/{paper_id}")
 def get_project_comments(
@@ -144,9 +142,7 @@ def get_project_comments(
     }
 
 
-# =========================================
 # ADD A COMMENT TO A PROJECT PAPER
-# =========================================
 
 @router.post("/{project_id}/{paper_id}")
 def create_project_comment(
@@ -214,9 +210,7 @@ def create_project_comment(
     }
 
 
-# =========================================
 # EDIT THE LOGGED-IN USER'S OWN COMMENT
-# =========================================
 
 @router.put("/{comment_id}")
 def update_project_comment(
@@ -284,9 +278,7 @@ def update_project_comment(
     }
 
 
-# =========================================
 # DELETE THE LOGGED-IN USER'S OWN COMMENT
-# =========================================
 
 @router.delete("/{comment_id}")
 def delete_project_comment(
