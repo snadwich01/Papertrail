@@ -125,9 +125,13 @@
 .pt-hero-actions a.pt-secondary-button:hover {
   background: var(--pt-sage-pale);
 }
+.pt-landscape,
+.pt-scene {
+  border-radius: clamp(16px, 2vw, 30px);
+}
 .pt-landscape {
-  width: 108%;
-  margin-left: -3%;
+  width: 96%;
+  justify-self: end;
   height: auto;
   display: block;
 }
@@ -401,10 +405,6 @@
   .pt-hero-actions {
     gap: 10px;
   }
-  .pt-landscape {
-    width: 105%;
-    margin-left: -1%;
-  }
   .pt-demo {
     gap: 4%;
   }
@@ -469,6 +469,7 @@
   }
   .pt-landscape {
     max-width: 560px;
+    justify-self: center;
     width: 100%;
     margin: 0;
   }
@@ -624,21 +625,20 @@ html:has(.pt-home) {
 .pt-story {
   --scene-height: min(69vw, calc(100svh - var(--nav-height)));
   display: grid;
-  grid-template-columns: 54% 46%;
+  grid-template-columns: 50% 50%;
   align-items: start;
   isolation: isolate;
 }
 .pt-scene {
   display: block;
-  width: 100%;
-  height: var(--scene-height);
+  --inset: clamp(12px, 1.5vw, 24px);
+  margin: var(--inset);
+  width: calc(100% - 2 * var(--inset));
+  height: calc(var(--scene-height) - 2 * var(--inset));
   object-fit: cover;
   position: sticky;
-  top: var(--nav-height);
+  top: calc(var(--nav-height) + var(--inset));
   background: var(--pt-sage-pale);
-}
-.pt-scene:first-child {
-  object-position: 62% 50%;
 }
 .pt-chapter {
   position: relative;

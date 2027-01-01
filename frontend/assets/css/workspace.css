@@ -1288,6 +1288,21 @@ body:has(.quick[open]) {
 [data-theme="dark"] .pt-demo :is(.pt-window, .pt-demo-bar, .pt-sample-result) {
   background-color: var(--pt-paper);
 }
+[data-theme="dark"] .pt-example {
+  background: var(--pt-paper);
+  border-color: var(--pt-line);
+  box-shadow: 0 6px 0 #31463b, var(--pt-shadow);
+}
+[data-theme="dark"] .pt-example :is(select, textarea, .pt-try-search) {
+  background: var(--pt-cream) !important;
+  color: var(--pt-ink) !important;
+  border-color: var(--pt-line) !important;
+}
+[data-theme="dark"] .pt-example .pt-sample-result button {
+  background: #2c4236 !important;
+  color: #dbe7d7 !important;
+  border-color: #52675b !important;
+}
 [data-theme="dark"] .pt-dashboard-app [data-review][aria-pressed="true"] {
   background: #384d40;
 }
