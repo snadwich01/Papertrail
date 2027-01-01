@@ -26,17 +26,22 @@
         <header class="pt-dashboard-topbar"></header>
         <main id="main" tabindex="-1" class="pt-dashboard-main pt-feature-main">
           <a class="pt-back-list" href="research-topics.html"><span aria-hidden="true">←</span> All topics</a>
-          <section class="pt-dashboard-intro pt-feature-intro">
-            <div>
+          <section class="pt-dashboard-intro pt-feature-intro pt-topic-detail-intro">
+            <div class="pt-topic-detail-heading">
               <h1 id="topic-detail-title">Loading topic…</h1>
               <p class="pt-dashboard-intro-text" id="topic-detail-description">
                 Explore and organise academic papers connected to this research area.
               </p>
             </div>
-            <div class="pt-project-role-panel">
-              <span class="pt-role-label">CONNECTED PAPERS</span>
-              <strong id="topic-detail-paper-count">—</strong>
-              <small>Academic papers in this topic</small>
+            <div class="pt-topic-detail-actions">
+              <button class="pt-button pt-topic-delete-main-button" id="delete-topic-button" type="button" disabled>
+                Delete topic
+              </button>
+              <div class="pt-project-role-panel">
+                <span class="pt-role-label">CONNECTED PAPERS</span>
+                <strong id="topic-detail-paper-count">—</strong>
+                <small>Academic papers in this topic</small>
+              </div>
             </div>
           </section>
 

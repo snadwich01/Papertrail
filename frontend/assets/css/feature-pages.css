@@ -1493,3 +1493,53 @@ a.pt-page-link:focus-visible .pt-page-number {
     padding: 7px 0;
   }
 }
+
+
+/* Delete a topic from its detail page without competing with the page title. */
+.pt-topic-detail-intro {
+  align-items: center;
+  gap: 24px;
+}
+.pt-topic-detail-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pt-topic-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex: 0 0 auto;
+}
+.pt-topic-delete-main-button {
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid #d8b8aa;
+  border-radius: 8px;
+  background: transparent;
+  color: #96513c;
+  font-size: 13px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+.pt-topic-delete-main-button:hover:not(:disabled) {
+  border-color: #a85d45;
+  background: #f7eae4;
+  color: #813d2a;
+}
+.pt-topic-delete-main-button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+@media (max-width: 760px) {
+  .pt-topic-detail-intro {
+    align-items: stretch;
+  }
+  .pt-topic-detail-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pt-topic-delete-main-button {
+    min-height: 42px;
+  }
+}

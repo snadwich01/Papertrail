@@ -6,6 +6,7 @@ const topicTitle = document.getElementById("topic-detail-title");
 const topicDescription = document.getElementById("topic-detail-description");
 const topicDetailStatus = document.getElementById("topic-detail-status");
 const topicPaperCount = document.getElementById("topic-detail-paper-count");
+const deleteTopicButton = document.getElementById("delete-topic-button");
 const topicPapersCount = document.getElementById("topic-papers-count");
 const topicPapersStatus = document.getElementById("topic-papers-status");
 const topicPaperList = document.getElementById("topic-paper-list");
@@ -49,6 +50,29 @@ function formatTopicPaperMeta(paper) {
   return details.join(" · ") || `Paper ID: ${paper.paper_id}`;
 }
 
+async function deleteCurrentTopic() {
+  if (!currentTopic || deleteTopicButton.disabled) return;
+
+  const paperCount = Number(currentTopic.paper_count) || 0;
+  const impact = paperCount
+    ? ` This will remove ${paperCount} paper ${paperCount === 1 ? "association" : "associations"} from the topic. The papers themselves, bookmarks and notes will remain.`
+    : " The papers in your catalogue, bookmarks and notes will remain untouched.";
+  if (!window.confirm(`Delete the topic “${currentTopic.topic_name}”?${impact}`)) return;
+
+  deleteTopicButton.disabled = true;
+  deleteTopicButton.textContent = "Deleting…";
+  setTopicDetailStatus(topicDetailStatus, "Deleting this research topic…");
+
+  try {
+    await PaperTrailAPI.delete(`/research-topics/${encodeURIComponent(topicId)}`);
+    window.location.assign("research-topics.html?deleted=1");
+  } catch (error) {
+    setTopicDetailStatus(topicDetailStatus, error.message || "The topic could not be deleted.", "error");
+    deleteTopicButton.disabled = false;
+    deleteTopicButton.textContent = "Delete topic";
+  }
+}
+
 async function loadTopicDetails() {
   if (!Number.isInteger(topicId) || topicId <= 0) {
     throw new Error(
@@ -60,6 +84,7 @@ async function loadTopicDetails() {
   topicTitle.textContent = currentTopic.topic_name;
   topicDescription.textContent = "Private research topic";
   topicPaperCount.textContent = currentTopic.paper_count ?? 0;
+  deleteTopicButton.disabled = false;
   setTopicDetailStatus(topicDetailStatus, "");
 }
 
@@ -238,6 +263,8 @@ topicSearchForm.addEventListener("submit", async (event) => {
     topicSearchButton.textContent = "Search papers";
   }
 });
+
+deleteTopicButton.addEventListener("click", deleteCurrentTopic);
 
 async function startTopicDetails() {
   try {

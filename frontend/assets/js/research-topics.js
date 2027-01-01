@@ -103,7 +103,12 @@ async function deleteResearchTopic(topic, deleteButton) {
 
   try {
     await PaperTrailAPI.delete(`/research-topics/${encodeURIComponent(topic.topic_id)}`);
-    await loadResearchTopics();
+    await loadResearchTopics().then(() => {
+  if (new URLSearchParams(window.location.search).get("deleted") === "1") {
+    setTopicStatus(topicListStatus, "Research topic deleted successfully.", "success");
+    window.history.replaceState({}, "", "research-topics.html");
+  }
+});
     setTopicStatus(topicListStatus, `Deleted “${topic.topic_name}”.`, "success");
   } catch (error) {
     deleteButton.disabled = false;
@@ -154,7 +159,12 @@ topicCreateForm.addEventListener("submit", async (event) => {
     setTopicStatus(topicCreateStatus, "");
     document.getElementById("creation-message").textContent = `Created “${created.topic_name}”.`;
     listFilter.value = "";
-    await loadResearchTopics();
+    await loadResearchTopics().then(() => {
+  if (new URLSearchParams(window.location.search).get("deleted") === "1") {
+    setTopicStatus(topicListStatus, "Research topic deleted successfully.", "success");
+    window.history.replaceState({}, "", "research-topics.html");
+  }
+});
   } catch (error) {
     setTopicStatus(topicCreateStatus, error.message, "error");
   } finally {
@@ -163,4 +173,9 @@ topicCreateForm.addEventListener("submit", async (event) => {
   }
 });
 
-loadResearchTopics();
+loadResearchTopics().then(() => {
+  if (new URLSearchParams(window.location.search).get("deleted") === "1") {
+    setTopicStatus(topicListStatus, "Research topic deleted successfully.", "success");
+    window.history.replaceState({}, "", "research-topics.html");
+  }
+});
