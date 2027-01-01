@@ -889,21 +889,8 @@ body:has(.quick[open]) {
 .team-faces span:nth-child(even) {
   background: var(--pt-terracotta-pale);
 }
-/* A bookmark ribbon joins the illustrated chapters. */
 .pt-story {
   position: relative;
-}
-.pt-story:after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 54%;
-  transform: translateX(-50%);
-  width: 11px;
-  background: linear-gradient(90deg, #a75a40 0%, #c57555 24%, #cc805d 76%, #a2563e 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 10px), 0 100%);
-  pointer-events: none;
 }
 .story-sample {
   border: 1px solid #455b4b33;
@@ -965,10 +952,6 @@ body:has(.quick[open]) {
   margin-left: auto;
 }
 @media (max-width: 880px) {
-  .pt-story:after {
-    left: 11px;
-    width: 6px;
-  }
   .story-sample button {
     min-height: 42px;
   }
