@@ -46,12 +46,23 @@ function renderTopicCard(topic) {
   );
 
   const title = topicElement("h3", "pt-topic-card-title", topic.topic_name);
+  const actions = document.createElement("div");
+  actions.className = "pt-topic-card-actions";
+
   const open = document.createElement("a");
   open.className = "pt-project-open-link";
   open.href = `topic-details.html?id=${encodeURIComponent(topic.topic_id)}`;
   open.textContent = "Explore topic →";
 
-  card.append(top, title, open);
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "pt-topic-delete-button";
+  deleteButton.type = "button";
+  deleteButton.textContent = "Delete";
+  deleteButton.setAttribute("aria-label", `Delete topic ${topic.topic_name}`);
+  deleteButton.addEventListener("click", () => deleteResearchTopic(topic, deleteButton));
+
+  actions.append(open, deleteButton);
+  card.append(top, title, actions);
   return card;
 }
 
@@ -78,6 +89,28 @@ function displayCollection() {
   for (const item of matches) topicList.appendChild(renderTopicCard(item));
 }
 listFilter.addEventListener("input", displayCollection);
+
+async function deleteResearchTopic(topic, deleteButton) {
+  const paperCount = Number(topic.paper_count) || 0;
+  const detail = paperCount
+    ? ` This will also remove its ${paperCount} paper ${paperCount === 1 ? "association" : "associations"}. The papers themselves will not be deleted.`
+    : " The papers in your catalogue will not be affected.";
+  const confirmed = window.confirm(`Delete the topic “${topic.topic_name}”?${detail}`);
+  if (!confirmed) return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "Deleting…";
+
+  try {
+    await PaperTrailAPI.delete(`/research-topics/${encodeURIComponent(topic.topic_id)}`);
+    await loadResearchTopics();
+    setTopicStatus(topicListStatus, `Deleted “${topic.topic_name}”.`, "success");
+  } catch (error) {
+    deleteButton.disabled = false;
+    deleteButton.textContent = "Delete";
+    setTopicStatus(topicListStatus, error.message || "The topic could not be deleted.", "error");
+  }
+}
 
 async function loadResearchTopics() {
   setTopicStatus(topicListStatus, "Loading your research topics…");

@@ -175,6 +175,40 @@ def get_research_topic(
     return dict(topic._mapping)
 
 
+# Delete a personal research topic and its paper-topic links.
+@router.delete("/{topic_id}")
+def delete_research_topic(
+    topic_id: int,
+    user_id: int = Depends(get_current_user)
+):
+    # Delete only topics owned by the signed-in user. Both operations run in
+    # one transaction, so the topic and its associations are removed together.
+    with engine.begin() as connection:
+        require_owned_topic(connection, topic_id, user_id)
+
+        # Remove associations only; the academic papers remain in the catalogue.
+        connection.execute(
+            text("DELETE FROM paper_topic WHERE topic_id = :topic_id"),
+            {"topic_id": topic_id}
+        )
+
+        result = connection.execute(
+            text("""
+                DELETE FROM research_topic
+                WHERE topic_id = :topic_id AND owner_user_id = :user_id
+            """),
+            {"topic_id": topic_id, "user_id": user_id}
+        )
+
+        if result.rowcount == 0:
+            raise HTTPException(404, "Research topic not found.")
+
+    return {
+        "message": "Research topic deleted successfully.",
+        "topic_id": topic_id
+    }
+
+
 # Get all academic papers associated with a topic
 @router.get("/{topic_id}/papers")
 def get_topic_papers(

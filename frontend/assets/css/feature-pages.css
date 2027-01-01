@@ -527,12 +527,38 @@
   display: none;
 }
 .pt-project-card-meta,
-.pt-topic-card .pt-project-open-link {
+.pt-topic-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: auto;
   border-top: var(--soft-line);
   padding-top: 13px;
+}
+.pt-topic-card .pt-project-open-link {
   color: var(--pt-muted);
   font-size: 13px;
+}
+.pt-topic-delete-button {
+  position: relative;
+  z-index: 2;
+  border: var(--soft-line);
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: transparent;
+  color: var(--pt-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.pt-topic-delete-button:hover {
+  border-color: var(--pt-rust, #b96b50);
+  color: var(--pt-rust, #b96b50);
+}
+.pt-topic-delete-button:focus-visible {
+  outline: 2px solid var(--pt-sage);
+  outline-offset: 3px;
 }
 .pt-project-card .pt-project-open-link:after,
 .pt-topic-card .pt-project-open-link:after {
